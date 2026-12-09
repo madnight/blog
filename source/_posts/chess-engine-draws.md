@@ -1,6 +1,6 @@
 ---
 title: Chess Engine Draw Rates
-date: 2025-10-03-01
+date: 2025-10-03
 tags: ["chess","statistical analysis", "ELO"]
 subtitle: Analyzing the Probability of Draws with Increasing Engine Strength
 categories:
