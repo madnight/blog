@@ -21,9 +21,9 @@ I used GPT-6.2 Sol to help port it from C to Rust and add tests. The first versi
 
 I’d previously dabbled with Coq, now called [Rocq](https://rocq-prover.org/releases/9.0), and written a few simple proofs. I’ve also long been interested in category theory and machine-checked proofs. Then I came across [Anneal](https://github.com/google/anneal), Google’s experimental verifier for Rust. Anneal captures the compiler’s intermediate representation of a Rust function and uses Lean 4 to check a proof against a specification you provide. I wanted to try it on three decisions that matter to a locker:
 
-1. **Recovery requires a root caller.** Even if Lockdelve itself gains elevated privileges, an ordinary caller must not be allowed to use its manual controls to re-enable switching.
-2. **Readiness requires both conditions.** Lockdelve must not report a successful lock before the password console is active and Linux has accepted the request to block switching.
-3. **Normal release requires both PAM checks.** Lockdelve must only accept an unlock attempt when PAM accepts both the password and the account. The application supplies both results from the same attempt.
+1. **Manual switching controls require a root caller.** The policy must reject switch-only mode for an ordinary caller, even when Lockdelve itself has effective root privileges.
+2. **Readiness requires an active lock console and blocked switching.** The policy must report readiness only when both supplied conditions are true: the password console is active and Linux has accepted the request to block switching.
+3. **Unlock acceptance requires successful authentication and account checks.** The policy accepts only when both PAM checks succeed. The PAM adapter is responsible for supplying both results from the same attempt.
 
 I wrote a separate specification for each decision. Anneal took the [Rust functions](https://github.com/madnight/lockdelve/blob/d951f7b216bd7c70b3ce5c0423e990388a8e997f/src/verification_policy.rs) as input, and Lean 4 checked that each function returned the result its specification called for, for every possible input. All three checks passed. The [Lean 4 proof](https://github.com/madnight/lockdelve/blob/d951f7b216bd7c70b3ce5c0423e990388a8e997f/verification/anneal/Proof.lean) and [expected results](https://github.com/madnight/lockdelve/blob/d951f7b216bd7c70b3ce5c0423e990388a8e997f/verification/anneal/policies.json) are in the repository.
 
@@ -31,4 +31,4 @@ The proofs cover those three Rust decisions.
 
 ## Where I think this is going
 
-I expect to keep using Python and similar languages for quick prototypes. But as coding models make it easier to translate a working prototype, I expect more of the code that survives to be written in Rust, or written from the outset in languages and tools designed for formal verification. The hard part will still be deciding what the program must guarantee. With Lockdelve, that meant taking a vague idea of what “locked” should mean and turning it into three claims I could actually check.
+I expect coding models to make it easier to move from prototypes to implementations with explicit, machine-checked contracts. With Lockdelve, the useful step was turning “the locker should be secure” into three precise statements about its policy functions. Deciding which guarantees matter, and connecting those guarantees to the rest of the system, remains the harder task.
