@@ -8,7 +8,7 @@ categories:
 ---
 
 <div data-anneal-listen hidden aria-label="Article audio" role="group">
-  <button type="button" aria-label="Play article">▶ Play</button>
+  <button type="button" aria-label="Listen to the article">▶ Listen to the article</button>
   <progress max="100" aria-label="Voice download" hidden></progress>
   <span role="status" aria-live="polite"></span>
 </div>
