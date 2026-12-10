@@ -25,8 +25,8 @@ function worker({ failLoad, failRun, failLater } = {}) {
   return { calls, messages, async start() { await ctx.self.onmessage({ data: { type: 'start', paragraphs: ['One.'] } }); },
     async pull() { await ctx.self.onmessage({ data: { type: 'pull' } }); } };
 }
-const gpu = ['webgpu', 'fp16'];
-test('uses only FP16 WebGPU and reuses the loaded model', async () => {
+const gpu = ['webgpu', 'fp32'];
+test('uses only FP32 WebGPU and reuses the loaded model', async () => {
   const w = worker(); await w.start(); await w.pull(); await w.pull(); await w.start(); await w.pull();
   assert.deepEqual(w.calls, [gpu]); assert.equal(w.messages.at(-1).type, 'audio');
 });
@@ -61,7 +61,6 @@ function page(gpu) {
 for (const [label, adapter] of [
   ['no WebGPU', undefined],
   ['no adapter', { async requestAdapter() { return null; } }],
-  ['no FP16 shaders', { async requestAdapter() { return { features: new Set() }; } }],
   ['adapter probe fails', { async requestAdapter() { throw Error('adapter failed'); } }],
 ]) test('keeps the player hidden with '+label, async () => {
   const { player, init } = page(adapter);
@@ -69,13 +68,13 @@ for (const [label, adapter] of [
   assert.equal(player.hidden, true);
 });
 
-test('shows the player only after confirming FP16 WebGPU', async () => {
+test('shows the player only after confirming WebGPU, even without shader-f16', async () => {
   let resolve;
   const { player, init } = page({ requestAdapter: () => new Promise(ok => { resolve = ok; }) });
   const result = init();
   assert.equal(player.hidden, true);
   assert.equal(typeof resolve, 'function');
-  resolve({ features: new Set(['shader-f16']) });
+  resolve({ features: new Set() });
   await result;
   assert.equal(player.hidden, false);
 });
