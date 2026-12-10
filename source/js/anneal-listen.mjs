@@ -1,9 +1,16 @@
-const player = document.querySelector('[data-anneal-listen]');
 const AudioContext = window.AudioContext || window.webkitAudioContext;
 
-if (player && /^\/google-anneal\/?$/.test(location.pathname) && AudioContext && window.Worker) {
-  mount(player);
+function initialize() {
+  const player = document.querySelector('[data-anneal-listen]');
+  if (player && /^\/google-anneal\/?$/.test(location.pathname) && AudioContext && window.Worker) {
+    mount(player);
+  }
 }
+
+// The theme rewrites document.body in a document-level DOMContentLoaded handler.
+// Mount at the window's bubbling phase, after that replacement.
+if (document.readyState === 'complete') initialize();
+else window.addEventListener('DOMContentLoaded', initialize, { once: true });
 
 function collectParagraphs(player) {
   const article = player.parentElement.cloneNode(true);
