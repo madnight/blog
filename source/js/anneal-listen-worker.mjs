@@ -7,7 +7,7 @@ let busy = false;
 function loadModel(KokoroTTS) {
   modelPromise ??= KokoroTTS.from_pretrained(modelId, {
     device: 'webgpu',
-    dtype: 'fp16',
+    dtype: 'fp32',
     revision: '468588286ebb2dd77c25b9771e5d165896538cce',
     progress_callback(event) {
       // The callback reports individual files. Meter only the ONNX weights.
