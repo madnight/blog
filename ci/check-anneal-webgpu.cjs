@@ -79,3 +79,76 @@ test('shows the player only after confirming FP16 WebGPU', async () => {
   await result;
   assert.equal(player.hidden, false);
 });
+
+function playback() {
+  const button = { addEventListener(_name, callback) { this.click = callback; }, setAttribute() {} };
+  const progress = { removeAttribute() {} };
+  const status = {};
+  const paragraph = { parentElement: { closest() { return null; } }, matches() { return false; }, textContent: 'A sentence.' };
+  const player = { querySelector: s => s === 'button' ? button : s === 'progress' ? progress : status,
+    parentElement: { cloneNode: () => ({ querySelectorAll: s => s.startsWith('h2') ? [paragraph] : [] }) } };
+  const scheduled = [], messages = [];
+  let worker, audio;
+  class AudioContext {
+    constructor() { audio = this; this.currentTime = 0; }
+    async resume() {}
+    async suspend() {}
+    createBuffer(_channels, length, rate) { return { duration: length / rate, copyToChannel() {} }; }
+    createBufferSource() { return { connect() {}, disconnect() {}, stop() {},
+      start(at) { this.at = at; scheduled.push(this); } }; }
+  }
+  class Worker { constructor() { worker = this; } postMessage(data) { messages.push(data.type); } terminate() {} }
+  vm.runInNewContext(pageSource.replace('import.meta.url', '"https://test.example/script"') + '\nmount(player);', {
+    player, document: { readyState: 'loading' }, window: { AudioContext, addEventListener() {} }, Worker, URL,
+  });
+  return { button, status, scheduled, messages,
+    async start() { await button.click(); worker.onmessage({ data: { type: 'ready' } }); },
+    chunk(seconds) { worker.onmessage({ data: { type: 'audio', samples: { length: seconds * 24000 }, sampleRate: 24000 } }); },
+    done() { worker.onmessage({ data: { type: 'done' } }); },
+    drain() { for (const source of [...scheduled]) {
+      audio.currentTime = source.at + source.buffer.duration;
+      source.onended?.();
+    } },
+  };
+}
+
+test('buffers at startup and queues beyond two short chunks without gaps', async () => {
+  const p = playback(); await p.start();
+  p.chunk(2); p.chunk(2);
+  assert.equal(p.scheduled.length, 0);
+  p.chunk(2); p.chunk(2); p.chunk(2); p.chunk(2);
+  assert.equal(p.scheduled.length, 6);
+  assert.equal(p.status.textContent, 'Playing');
+  assert.equal(p.messages.filter(x => x === 'pull').length, 6);
+  for (let i = 1; i < p.scheduled.length; i++) {
+    assert.equal(p.scheduled[i].at, p.scheduled[i - 1].at + 2);
+  }
+});
+
+test('plays a short article even if it ends before the startup buffer fills', async () => {
+  const p = playback(); await p.start();
+  p.chunk(2);
+  assert.equal(p.scheduled.length, 0);
+  p.done();
+  assert.equal(p.scheduled.length, 1);
+  p.drain();
+  assert.equal(p.status.textContent, 'Finished');
+});
+
+test('rebuilds the buffer after running out of audio', async () => {
+  const p = playback(); await p.start();
+  p.chunk(5);
+  p.drain();
+  assert.equal(p.status.textContent, 'Buffering audio…');
+  p.chunk(2);
+  assert.equal(p.scheduled.length, 1);
+  p.chunk(3);
+  assert.equal(p.scheduled.length, 3);
+  assert.equal(p.status.textContent, 'Playing');
+});
+
+test('still requests the next chunk when one long chunk exceeds lookahead', async () => {
+  const p = playback(); await p.start();
+  p.chunk(20);
+  assert.equal(p.messages.filter(x => x === 'pull').length, 2);
+});
