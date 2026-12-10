@@ -29,22 +29,22 @@ Rust's ownership model, affine type system and borrow checker establish substant
 
 Consider the following Rust function:
 
-```rust
+{% vimhl rs true %}
 pub unsafe fn increment(x: u32) -> u32 {
     unsafe { x.unchecked_add(1) }
 }
-```
+{% endvimhl %}
 
 The implementation is valid only under the precondition that `x` is strictly smaller than `u32::MAX`. Otherwise, the operation exhibits undefined behavior.
 
 The corresponding arithmetic obligation can be expressed in Lean 4:
 
-```lean
+{% vimhl lean true %}
 theorem increment_safe (x : Nat)
     (h : x < 2^32 - 1) :
     x + 1 < 2^32 := by
   omega
-```
+{% endvimhl %}
 
 This simplified example illustrates the mathematical obligation rather than a complete Anneal integration. Anneal must additionally establish that the actual Rust implementation satisfies the property under its formal execution semantics.
 

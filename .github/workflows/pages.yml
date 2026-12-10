@@ -32,10 +32,25 @@ jobs:
       - name: Install build dependencies
         run: npx --yes --package=yarn@1.22.22 yarn install --frozen-lockfile
 
-      - name: Build and check the site
+      - name: Set up Hybrid Vim highlighting
         run: |
+          command -v vim
+          theme_dir="$RUNNER_TEMP/anneal-vim"
+          mkdir -p "$theme_dir/colors"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://raw.githubusercontent.com/w0ng/vim-hybrid/cc58baabeabc7b83768e25b852bf89c34756bf90/colors/hybrid.vim \
+            --output "$theme_dir/colors/hybrid.vim"
+          test "$(git hash-object "$theme_dir/colors/hybrid.vim")" = 21f020a5c626a130c5b584ec313f948a5b64fe52
+          echo "ANNEAL_VIM_THEME=$theme_dir" >> "$GITHUB_ENV"
+
+      - name: Build and check the site
+        env:
+          VIMINIT: source ci/vim/anneal.vim
+        run: |
+          rm -rf cache/vimHighlight
           npm run build
           test -s public/index.html
+          node ci/check-anneal-highlighting.cjs
 
       - name: Upload the Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
