@@ -1,10 +1,16 @@
 const AudioContext = window.AudioContext || window.webkitAudioContext;
 
-function initialize() {
+async function initialize() {
   const player = document.querySelector('[data-anneal-listen]');
-  if (player && /^\/google-anneal\/?$/.test(location.pathname) && AudioContext && window.Worker) {
-    mount(player);
+  if (!player || !/^\/google-anneal\/?$/.test(location.pathname) || !AudioContext || !window.Worker) return;
+  let adapter;
+  try {
+    adapter = await navigator.gpu?.requestAdapter();
+  } catch {
+    // An exposed WebGPU API does not guarantee a usable adapter.
+    return;
   }
+  if (adapter?.features.has('shader-f16')) mount(player);
 }
 
 // The theme rewrites document.body in a document-level DOMContentLoaded handler.
