@@ -51,6 +51,7 @@ jobs:
           npm run build
           test -s public/index.html
           node ci/check-anneal-highlighting.cjs
+          node --test ci/check-anneal-webgpu.cjs
 
       - name: Upload the Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
