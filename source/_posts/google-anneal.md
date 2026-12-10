@@ -27,26 +27,30 @@ What distinguishes Anneal is not a fundamentally new mathematical theory, but it
 
 Rust's ownership model, affine type system and borrow checker establish substantial static safety guarantees. However, the type system cannot express arbitrary semantic invariants, particularly those required by unsafe operations.
 
-Consider the following Rust function:
+Consider a counter that advances only when it is below a limit:
 
 {% vimhl rs true %}
-pub unsafe fn increment(x: u32) -> u32 {
+pub fn increment_below(x: u32, limit: u32) -> u32 {
+    if x >= limit {
+        return x;
+    }
     unsafe { x.unchecked_add(1) }
 }
 {% endvimhl %}
 
-The implementation is valid only under the precondition that `x` is strictly smaller than `u32::MAX`. Otherwise, the operation exhibits undefined behavior.
+The unchecked addition is safe because that line is reached only when `x < limit`. Since `limit` is a `u32`, `x + 1` cannot overflow on that branch. If the counter starts at or below the limit, the result must also stay at or below it.
 
-The corresponding arithmetic obligation can be expressed in Lean 4:
+The Lean 4 model states both bounds. The proof splits on the same condition as the Rust code, simplifies each branch, and lets `omega` finish the arithmetic:
 
 {% vimhl lean true %}
-theorem increment_safe (x : Nat)
-    (h : x < 2^32 - 1) :
-    x + 1 < 2^32 := by
-  omega
+theorem increment_safe (x limit : Nat)
+    (hx : x ≤ limit) (hl : limit < 2^32) :
+    let next := if x < limit then x + 1 else x
+    next ≤ limit ∧ next < 2^32 := by
+  by_cases h : x < limit <;> simp [h] <;> omega
 {% endvimhl %}
 
-This simplified example illustrates the mathematical obligation rather than a complete Anneal integration. Anneal must additionally establish that the actual Rust implementation satisfies the property under its formal execution semantics.
+This simplified example checks an arithmetic model, not the Rust function itself. A full Anneal verification connects the specification to the function’s captured MIR and checks the implementation under Anneal’s Rust semantics.
 
 The objective is to make such obligations an integral part of Rust development. Where `cargo check` validates conventional type-system constraints, `cargo anneal verify` checks additional semantic properties through mathematical proofs.
 
