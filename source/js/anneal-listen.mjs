@@ -1,4 +1,7 @@
 const AudioContext = window.AudioContext || window.webkitAudioContext;
+const START_BUFFER_SECONDS = 5;
+const LOOKAHEAD_SECONDS = 12;
+const MAX_BUFFER_CHUNKS = 16;
 
 async function initialize() {
   const player = document.querySelector('[data-anneal-listen]');
@@ -78,9 +81,47 @@ function mount(player) {
   }
 
   function pull(state) {
-    if (session !== state || state.pending || state.done || state.sources.size >= 2) return;
+    if (session !== state || state.pending || state.done) return;
+    const queuedSeconds = Math.max(0, state.nextAt - context.currentTime) + state.bufferedSeconds;
+    // A single long chunk still needs a successor before it ends.
+    if (state.sources.size + state.buffers.length >= MAX_BUFFER_CHUNKS ||
+        (state.sources.size >= 2 && queuedSeconds >= LOOKAHEAD_SECONDS)) return;
     state.pending = true;
     worker.postMessage({ type: 'pull' });
+  }
+
+  function schedule(state, buffer) {
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    const at = Math.max(context.currentTime + 0.02, state.nextAt);
+    state.nextAt = at + buffer.duration;
+    state.sources.add(source);
+    source.onended = () => {
+      source.disconnect();
+      state.sources.delete(source);
+      if (session !== state) return;
+      if (!state.sources.size) {
+        if (state.done) return finish(state);
+        state.playing = false;
+        state.nextAt = 0;
+        showLoading('Buffering audio…');
+      }
+      pull(state);
+    };
+    source.start(at);
+  }
+
+  function startBufferedPlayback(state) {
+    if (!state.buffers.length || (!state.done && state.bufferedSeconds < START_BUFFER_SECONDS &&
+        state.buffers.length < MAX_BUFFER_CHUNKS)) return;
+    for (const buffer of state.buffers) schedule(state, buffer);
+    state.buffers.length = 0;
+    state.bufferedSeconds = 0;
+    state.playing = true;
+    progress.hidden = true;
+    status.textContent = 'Playing';
+    setButton('Pause');
   }
 
   function receive({ data }) {
@@ -107,31 +148,25 @@ function mount(player) {
       case 'done':
         state.done = true;
         state.pending = false;
-        if (!state.sources.size) finish(state);
+        try {
+          startBufferedPlayback(state);
+          if (!state.sources.size) finish(state);
+        } catch {
+          finish(state, true);
+        }
         break;
       case 'audio': {
         state.pending = false;
         try {
           const buffer = context.createBuffer(1, data.samples.length, data.sampleRate);
           buffer.copyToChannel(data.samples, 0);
-          const source = context.createBufferSource();
-          source.buffer = buffer;
-          source.connect(context.destination);
-          const at = Math.max(context.currentTime + 0.02, state.nextAt);
-          state.nextAt = at + buffer.duration;
-          state.sources.add(source);
-          source.onended = () => {
-            source.disconnect();
-            state.sources.delete(source);
-            if (state.done && !state.sources.size) finish(state);
-            else pull(state);
-          };
-          source.start(at);
-          if (!state.playing) {
-            state.playing = true;
-            progress.hidden = true;
-            status.textContent = 'Playing';
-            setButton('Pause');
+          if (state.playing) {
+            schedule(state, buffer);
+          } else {
+            state.buffers.push(buffer);
+            state.bufferedSeconds += buffer.duration;
+            status.textContent = 'Buffering audio…';
+            startBufferedPlayback(state);
           }
           pull(state);
         } catch {
@@ -163,7 +198,7 @@ function mount(player) {
       return;
     }
 
-    const state = { sources: new Set(), nextAt: 0 };
+    const state = { sources: new Set(), buffers: [], bufferedSeconds: 0, nextAt: 0 };
     session = state;
     showLoading('Loading voice…');
     try {
