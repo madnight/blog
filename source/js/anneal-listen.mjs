@@ -13,7 +13,7 @@ async function initialize() {
     // An exposed WebGPU API does not guarantee a usable adapter.
     return;
   }
-  if (adapter?.features.has('shader-f16')) mount(player);
+  if (adapter) mount(player);
 }
 
 // The theme rewrites document.body in a document-level DOMContentLoaded handler.
