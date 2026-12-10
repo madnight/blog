@@ -1,4 +1,5 @@
 const AudioContext = window.AudioContext || window.webkitAudioContext;
+const ENGINE_PREPARATION = 'Preparing neural text-to-speech engine';
 const START_BUFFER_SECONDS = 5;
 const LOOKAHEAD_SECONDS = 12;
 const MAX_BUFFER_CHUNKS = 16;
@@ -120,7 +121,7 @@ function mount(player) {
     state.bufferedSeconds = 0;
     state.playing = true;
     progress.hidden = true;
-    status.textContent = 'Playing';
+    status.textContent = '';
     setButton('Pause');
   }
 
@@ -133,7 +134,7 @@ function mount(player) {
         if (!progress.hidden && progress.value === percent) break;
         progress.hidden = false;
         progress.value = percent;
-        status.textContent = 'Downloading voice: ' + percent + '%';
+        status.textContent = ENGINE_PREPARATION + ': ' + percent + '%';
         break;
       }
       case 'prepare':
@@ -189,7 +190,6 @@ function mount(player) {
           state.paused = true;
         }
         if (session === state) {
-          status.textContent = state.paused ? 'Paused' : 'Playing';
           setButton(state.paused ? 'Resume' : 'Pause');
         }
       } catch {
@@ -200,7 +200,7 @@ function mount(player) {
 
     const state = { sources: new Set(), buffers: [], bufferedSeconds: 0, nextAt: 0 };
     session = state;
-    showLoading('Loading voice…');
+    showLoading(ENGINE_PREPARATION + '…');
     try {
       context ??= new AudioContext();
       await context.resume(); // Must be requested from the button gesture.

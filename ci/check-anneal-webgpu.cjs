@@ -100,7 +100,8 @@ function playback() {
   vm.runInNewContext(pageSource.replace('import.meta.url', '"https://test.example/script"') + '\nmount(player);', {
     player, document: { readyState: 'loading' }, window: { AudioContext, addEventListener() {} }, Worker, URL,
   });
-  return { button, status, scheduled, messages,
+  return { button, progress, status, scheduled, messages,
+    download(percent) { worker.onmessage({ data: { type: 'download', percent } }); },
     async start() { await button.click(); worker.onmessage({ data: { type: 'ready' } }); },
     chunk(seconds) { worker.onmessage({ data: { type: 'audio', samples: { length: seconds * 24000 }, sampleRate: 24000 } }); },
     done() { worker.onmessage({ data: { type: 'done' } }); },
@@ -117,7 +118,8 @@ test('buffers at startup and queues beyond two short chunks without gaps', async
   assert.equal(p.scheduled.length, 0);
   p.chunk(2); p.chunk(2); p.chunk(2); p.chunk(2);
   assert.equal(p.scheduled.length, 6);
-  assert.equal(p.status.textContent, 'Playing');
+  assert.equal(p.status.textContent, '');
+  assert.match(p.button.textContent, /Pause$/);
   assert.equal(p.messages.filter(x => x === 'pull').length, 6);
   for (let i = 1; i < p.scheduled.length; i++) {
     assert.equal(p.scheduled[i].at, p.scheduled[i - 1].at + 2);
@@ -143,11 +145,32 @@ test('rebuilds the buffer after running out of audio', async () => {
   assert.equal(p.scheduled.length, 1);
   p.chunk(3);
   assert.equal(p.scheduled.length, 3);
-  assert.equal(p.status.textContent, 'Playing');
+  assert.equal(p.status.textContent, '');
+  assert.match(p.button.textContent, /Pause$/);
 });
 
 test('still requests the next chunk when one long chunk exceeds lookahead', async () => {
   const p = playback(); await p.start();
   p.chunk(20);
   assert.equal(p.messages.filter(x => x === 'pull').length, 2);
+});
+
+test('shows engine preparation progress and uses only the button during playback', async () => {
+  const p = playback();
+  await p.start();
+  assert.equal(p.status.textContent, 'Preparing neural text-to-speech engine…');
+  p.download(42.8);
+  assert.equal(p.status.textContent, 'Preparing neural text-to-speech engine: 42%');
+  assert.equal(p.progress.value, 42);
+
+  p.chunk(5);
+  assert.equal(p.status.textContent, '');
+  assert.equal(p.progress.hidden, true);
+  assert.match(p.button.textContent, /Pause$/);
+  await p.button.click();
+  assert.match(p.button.textContent, /Resume$/);
+  assert.equal(p.status.textContent, '');
+  await p.button.click();
+  assert.match(p.button.textContent, /Pause$/);
+  assert.equal(p.status.textContent, '');
 });
