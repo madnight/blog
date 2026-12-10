@@ -9,7 +9,7 @@ categories:
 
 <div data-anneal-listen hidden aria-label="Article audio" role="group">
   <button type="button" aria-label="Listen to the article">▶ Listen to the article</button>
-  <progress max="100" aria-label="Voice download" hidden></progress>
+  <progress max="100" aria-label="Preparing neural text-to-speech engine" hidden></progress>
   <span role="status" aria-live="polite"></span>
 </div>
 <script type="module" src="/js/anneal-listen.mjs"></script>
