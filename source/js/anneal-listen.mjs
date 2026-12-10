@@ -33,11 +33,18 @@ function mount(player) {
   let context, worker, session;
   player.hidden = false;
 
-  function setButton(label, disabled = false) {
+  function setButton(label) {
     const symbol = label === 'Pause' ? '⏸' : '▶';
     button.textContent = symbol + ' ' + label;
-    button.setAttribute('aria-label', label + ' article');
-    button.disabled = disabled;
+    button.setAttribute('aria-label', label === 'Listen to the article' ? label : label + ' article');
+    button.hidden = false;
+  }
+
+  function showLoading(message) {
+    button.hidden = true;
+    progress.removeAttribute('value');
+    progress.hidden = false;
+    status.textContent = message;
   }
 
   function finish(state, failed = false) {
@@ -53,8 +60,8 @@ function mount(player) {
       worker = undefined;
     }
     progress.hidden = true;
-    status.textContent = failed ? 'Audio could not start. Press Play to retry.' : 'Finished';
-    setButton('Play');
+    status.textContent = failed ? 'Audio could not start. Try again.' : 'Finished';
+    setButton('Listen to the article');
   }
 
   function pull(state) {
@@ -76,8 +83,7 @@ function mount(player) {
         break;
       }
       case 'prepare':
-        progress.hidden = true;
-        status.textContent = 'Starting playback…';
+        showLoading('Starting streaming…');
         break;
       case 'ready':
         pull(state);
@@ -146,8 +152,7 @@ function mount(player) {
 
     const state = { sources: new Set(), nextAt: 0 };
     session = state;
-    setButton('Play', true);
-    status.textContent = 'Starting playback…';
+    showLoading('Loading voice…');
     try {
       context ??= new AudioContext();
       await context.resume(); // Must be requested from the button gesture.
