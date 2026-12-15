@@ -6,13 +6,21 @@
     </nav>
 <div class="title-con">
     <div class="title-container">
+        <% if (is_post()) { %>
+        <p class="masthead-title">beuke.org</p>
+        <% } else { %>
         <h1>beuke.org</h1>
+        <% } %>
         <dark-mode-toggle
           id="dark-mode-toggle-1"
           appearance="toggle"
         ></dark-mode-toggle>
     </div>
 </div>
+    <% if (is_post()) { %>
+    <p class="masthead-tagline">A personal blog exploring computer science and theoretical physics</p>
+    <% } else { %>
     <h2>A personal blog exploring computer science and theoretical physics</h2>
+    <% } %>
 </header>
 
