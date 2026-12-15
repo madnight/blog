@@ -48,6 +48,13 @@ Inductive definitions connect data and reasoning. Defining natural numbers or li
 
 Lean also distinguishes definitional equality, established through its built-in conversion rules, from propositional equality, which requires a proof. For example, `2 + 2` and `4` compute to the same natural number. A general theorem about an algorithm may instead require induction over its inputs. Computation can support checking while more general properties require additional reasoning. Lean's foundations include a hierarchy of universes, proof irrelevance for propositions, and quotient types. Classical reasoning is available through additional principles, including choice. These choices support conventional mathematics while making foundational assumptions inspectable.[^6][^7]
 
+A conjunction provides a small example of a proof term. Given `h : p ∧ q`, the projections `h.left` and `h.right` are proofs of `p` and `q`. Placing them in the reverse order constructs a proof of `q ∧ p`.
+
+{% vimhl lean true %}
+theorem swapConj (p q : Prop) : p ∧ q → q ∧ p :=
+  fun h => ⟨h.right, h.left⟩
+{% endvimhl %}
+
 ## Architecture: an extensible frontend and a small kernel
 
 Lean's surface language provides notation, implicit arguments, type classes, macros, and tactics. The elaborator resolves this convenient syntax into explicit expressions in the core language. The kernel then checks those expressions against the rules of the type theory.[^8]
@@ -72,12 +79,23 @@ There is also a consequential distinction between ordinary proof checking and na
 
 A typical correctness claim has the form:
 
-\[
+$$
 \forall x,\quad \operatorname{Pre}(x)
 \Rightarrow \operatorname{Post}(x,f(x)).
-\]
+$$
 
 For every input satisfying the precondition, the function's result satisfies the postcondition. Stateful systems require a corresponding model of transitions. An invariant can be established by proving that it holds initially and that every permitted transition preserves it. Induction then extends the result to all modeled execution traces.
+
+For a small executable example, `cap` returns the smaller of an input and a limit. The theorem states that the result never exceeds that limit. Unfolding the function reduces the goal to an existing theorem about `min`.
+
+{% vimhl lean true %}
+def cap (limit x : Nat) : Nat :=
+  min x limit
+
+theorem cap_le (limit x : Nat) : cap limit x ≤ limit := by
+  unfold cap
+  exact Nat.min_le_right x limit
+{% endvimhl %}
 
 For example, an authentication model might require successful password validation and an enabled account before entering an authenticated state. A preservation proof can establish that every modeled transition respects this rule. Its practical significance depends on whether all relevant authentication paths are represented and whether the model reflects the deployed implementation.
 

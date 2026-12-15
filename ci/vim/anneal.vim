@@ -6,6 +6,7 @@ function! s:UseHybrid() abort
   execute 'set runtimepath^=' . fnameescape($ANNEAL_VIM_THEME)
   set background=dark termguicolors
   colorscheme hybrid
+  syntax enable
 endfunction
 
 augroup anneal_blog_highlighting
