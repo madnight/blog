@@ -6,7 +6,7 @@ const MAX_BUFFER_CHUNKS = 16;
 
 async function initialize() {
   const player = document.querySelector('[data-anneal-listen]');
-  if (!player || !/^\/google-anneal\/?$/.test(location.pathname) || !AudioContext || !window.Worker) return;
+  if (!player || !/^\/(?:google-anneal|lean-4)\/?$/.test(location.pathname) || !AudioContext || !window.Worker) return;
   let adapter;
   try {
     adapter = await navigator.gpu?.requestAdapter();
