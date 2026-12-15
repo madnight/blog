@@ -2,7 +2,7 @@
 title: Lean 4
 date: 2026-12-15
 tags: ["lean", "formal verification", "theorem proving"]
-subtitle: From Mathematical Proofs to Verified Software
+subtitle: Mathematical Formalization and Program Verification
 categories:
   - Computer Science
 ---
@@ -13,6 +13,7 @@ categories:
   <span role="status" aria-live="polite"></span>
 </div>
 <script type="module" src="/js/anneal-listen.mjs"></script>
+
 ## Introduction
 
 Lean 4 is a dependently typed functional programming language and an interactive theorem prover. It allows mathematical statements, executable functions, and proofs about those functions to be expressed within one system. Its central contribution is a mechanism for constructing explicit evidence that a precisely stated claim follows from accepted definitions and assumptions.[^1]
@@ -122,7 +123,7 @@ Its guarantees remain precise and conditional. They concern particular formal st
 
 AI-assisted proof construction could reduce the effort required to obtain this evidence. That prospect strengthens the case for careful specifications and independent validation. Lean's enduring value is the ability to make correctness claims explicit, inspectable, and mechanically checkable.
 
-### References
+## References
 
 [^1]: De Moura, L., and Ullrich, S. (2021). [The Lean 4 Theorem Prover and Programming Language](https://lean-lang.org/papers/lean4.pdf). CADE 28. [DOI: 10.1007/978-3-030-79876-5_37](https://doi.org/10.1007/978-3-030-79876-5_37).
 [^2]: Lean Developers. [Lean Language Reference: History](https://lean-lang.org/doc/reference/latest/Introduction/).

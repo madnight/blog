@@ -64,11 +64,20 @@
     justify-content: center; /* Center items horizontally */
 }
 
-.title-container h1 {
+.title-container h1, .title-container .masthead-title {
     margin-right: 10px; /* Give some space between the h1 and the toggle */
 }
 
-/* Other styling remains the same */
+.title-container .masthead-title {
+    font-weight: bold;
+    font-size: 2.2rem;
+    line-height: 1.1;
+    margin: 1rem 10px 1rem auto;
+}
+
+header > .masthead-tagline {
+    line-height: 1.1;
+}
 
 pre {
     font-size: 0.9rem;
@@ -95,7 +104,7 @@ hr {
     background: var(--light-bg--border);
 }
 
-header > h2 {
+header > h2, header > .masthead-tagline {
     font-style: normal;
     margin: 0;
     margin-top: -12px;
@@ -344,6 +353,7 @@ blockquote {
 }
 
 .post-title {
+    margin-top: 0;
     line-height: 3.25rem;
     margin-bottom: 0.5rem;
     font-size: 2.8rem;
@@ -605,7 +615,7 @@ blockquote {
     }
 
     /* Mobile header h2 size */
-    header > h2 {
+    header > h2, header > .masthead-tagline {
         font-size: 0.9rem;
     }
 
@@ -648,7 +658,7 @@ blockquote {
     }
 
     /* Mobile title font size */
-    .title-container h1 {
+    .title-container h1, .title-container .masthead-title {
         font-size: 2rem;
     }
 
@@ -702,7 +712,7 @@ blockquote {
         }
 
         /* Mobile header h2 size for smaller screens */
-        header > h2 {
+        header > h2, header > .masthead-tagline {
             font-size: 0.9rem;
         }
 
@@ -745,7 +755,7 @@ blockquote {
         }
 
         /* Mobile title font size for smaller screens */
-        .title-container h1 {
+        .title-container h1, .title-container .masthead-title {
             font-size: 2rem;
         }
     }
