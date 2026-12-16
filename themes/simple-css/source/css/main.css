@@ -106,8 +106,7 @@ hr {
 
 header > h2, header > .masthead-tagline {
     font-style: normal;
-    margin: 0;
-    margin-top: -12px;
+    margin: -12px auto 0;
     font-weight: 300;
     font-style: normal;
     font-size: 1.2rem;
