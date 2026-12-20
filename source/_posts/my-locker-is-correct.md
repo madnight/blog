@@ -17,7 +17,7 @@ That led me to [physlock](https://github.com/xyb3rt/physlock), a small C program
 
 I used GPT-6.2 Sol to help port it from C to Rust and add tests. The first version worked in my initial test. I called the tool [Lockdelve](https://github.com/madnight/lockdelve). Getting it to run was the starting point. I also wanted a way to check a few specific claims about what it would and wouldn’t do.
 
-## What I wanted to prove
+## What I Wanted to Prove
 
 I’d previously dabbled with Coq, now called [Rocq](https://rocq-prover.org/releases/9.0), and written a few simple proofs. I’ve also long been interested in category theory and machine-checked proofs. Then I came across [Anneal](https://github.com/google/anneal), Google’s experimental verifier for Rust. Anneal captures the compiler’s intermediate representation of a Rust function and uses Lean 4 to check a proof against a specification you provide. I wanted to try it on three decisions that matter to a locker:
 
@@ -29,6 +29,6 @@ I wrote a separate specification for each decision. Anneal took the [Rust functi
 
 The proofs cover those three Rust decisions.
 
-## Where I think this is going
+## Where I Think This Is Going
 
 I expect coding models to make it easier to move from prototypes to implementations with explicit, machine-checked contracts. With Lockdelve, the useful step was turning “the locker should be secure” into three precise statements about its policy functions. Deciding which guarantees matter, and connecting those guarantees to the rest of the system, remains the harder task.

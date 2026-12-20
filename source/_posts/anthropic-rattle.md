@@ -34,7 +34,7 @@ Its automation is designed around predictable elaboration and checking behavior.
 
 Rattle's program logic combines preconditions, postconditions, separation logic and ownership reasoning. Mutable references have logical representations that describe values before and after an operation. Ghost state records mathematical information required by proofs without adding corresponding runtime fields. The resulting abstraction makes it possible to reason about mutable arrays, heap-allocated structures and concurrent programs using mathematical models of their behavior.[^3]
 
-## From memory safety to functional correctness
+## From Memory Safety to Functional Correctness
 
 Rust already uses ownership and borrowing to establish substantial safety guarantees. However, the borrow checker does not prove that a sorting algorithm preserves its input elements, that a binary search returns the correct insertion position, or that a parser implements a particular grammar.
 
@@ -74,7 +74,7 @@ These distinctions matter because an algorithm that replaces every element with 
 
 The repository also contains a binary search implementation whose range-safety guarantee is unconditional, while its search-correctness guarantee depends on the input being sorted. This illustrates how an interface can distinguish safety from functional correctness without imposing stronger preconditions than necessary.[^5]
 
-## Compiler architecture
+## Compiler Architecture
 
 A proof about source-level behavior is insufficient if an optimizing compiler can subsequently introduce an error. Rattle addresses this problem through a backend whose formal correctness statements relate middle-level intermediate representation (MIR) to the bytes of an executable.
 
@@ -94,7 +94,7 @@ For example, the optimizing backend contains explicit validation of register all
 
 An incremental query engine supports fast rebuilds using dependency tracking and red-green invalidation: a recomputed query whose result has not changed need not invalidate downstream work. This is a plausible architectural route toward low compilation latency, although incremental compilation and incremental verification are distinct performance problems.[^8]
 
-## The limits of end-to-end verification
+## The Limits of End-to-End Verification
 
 The most consequential qualification concerns the point at which Rattle's verification begins. The released frontend does not have a formal surface-language semantics sufficient to prove that its translation into MIR preserves the programmer's intended source-level behavior. That translation remains trusted.
 
@@ -135,7 +135,7 @@ Other repository examples include a parallel SIMD ray tracer and a small express
 
 These are substantial demonstrations of proof-oriented systems programming, not evidence that Rattle universally outperforms Rust or LLVM. The performance figures are author-reported; no independent benchmark reproduction is claimed here.
 
-## Implications for AI-generated software
+## Implications for AI-Generated Software
 
 Anthropic explicitly identifies increasingly capable language models as a motivation for Rattle. Its design suggests a shift from implementation-centered to specification-centered software development.
 
