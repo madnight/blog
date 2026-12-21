@@ -6,7 +6,8 @@ const MAX_BUFFER_CHUNKS = 16;
 
 async function initialize() {
   const player = document.querySelector('[data-anneal-listen]');
-  if (!player || !/^\/(?:google-anneal|lean-4|anthropic-rattle)\/?$/.test(location.pathname) || !AudioContext || !window.Worker) return;
+  // The article opts in through its player markup, regardless of its URL.
+  if (!player || !AudioContext || !window.Worker) return;
   let adapter;
   try {
     adapter = await navigator.gpu?.requestAdapter();
