@@ -46,15 +46,15 @@ test('does not repeat spoken text if WebGPU fails mid-article', async () => {
 });
 
 const pageSource = fs.readFileSync(path.join(__dirname, '../source/js/anneal-listen.mjs'), 'utf8');
-function page(gpu) {
+function page(gpu, { pathname = '/google-anneal/', hasPlayer = true } = {}) {
   const button = { addEventListener(name) { assert.equal(name, 'click'); } };
   const player = { hidden: true, querySelector(selector) { return selector === 'button' ? button : {}; } };
   let init;
   vm.runInNewContext(pageSource.replace('import.meta.url', '"https://test.example/js/anneal-listen.mjs"'), {
-    document: { readyState: 'loading', querySelector: () => player },
+    document: { readyState: 'loading', querySelector: () => hasPlayer ? player : null },
     window: { AudioContext: function() {}, Worker: function() { throw Error('Model worker must stay lazy'); },
       addEventListener(_type, listener) { init = listener; } },
-    navigator: { gpu }, location: { pathname: '/google-anneal/' },
+    navigator: { gpu }, location: { pathname },
   });
   return { player, init };
 }
@@ -77,6 +77,30 @@ test('shows the player only after confirming WebGPU, even without shader-f16', a
   resolve({ features: new Set() });
   await result;
   assert.equal(player.hidden, false);
+});
+
+for (const pathname of ['/google-anneal/', '/lean-4/', '/anthropic-rattle/', '/2027/', '/future-article/', '/another-article']) {
+  test('mounts an opted-in article independently of its URL: ' + pathname, async () => {
+    const { player, init } = page({ async requestAdapter() { return {}; } }, { pathname });
+    await init();
+    assert.equal(player.hidden, false);
+  });
+}
+
+test('does not request WebGPU on pages without the player markup', async () => {
+  let probes = 0;
+  const { player, init } = page({ async requestAdapter() { probes++; return {}; } }, {
+    pathname: '/future-article/', hasPlayer: false,
+  });
+  await init();
+  assert.equal(probes, 0);
+  assert.equal(player.hidden, true);
+});
+
+test('keeps new articles hidden without a usable WebGPU adapter', async () => {
+  const { player, init } = page({ async requestAdapter() { return null; } }, { pathname: '/2027/' });
+  await init();
+  assert.equal(player.hidden, true);
 });
 
 function playback() {
