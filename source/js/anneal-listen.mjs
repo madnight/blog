@@ -4,18 +4,10 @@ const START_BUFFER_SECONDS = 5;
 const LOOKAHEAD_SECONDS = 12;
 const MAX_BUFFER_CHUNKS = 16;
 
-async function initialize() {
+function initialize() {
   const player = document.querySelector('[data-anneal-listen]');
-  // The article opts in through its player markup, regardless of its URL.
-  if (!player || !AudioContext || !window.Worker) return;
-  let adapter;
-  try {
-    adapter = await navigator.gpu?.requestAdapter();
-  } catch {
-    // An exposed WebGPU API does not guarantee a usable adapter.
-    return;
-  }
-  if (adapter) mount(player);
+  // Opt in through the article markup. Mesmer uses CPU WebAssembly, not WebGPU.
+  if (player && AudioContext && window.Worker && typeof WebAssembly === 'object') mount(player);
 }
 
 // The theme rewrites document.body in a document-level DOMContentLoaded handler.

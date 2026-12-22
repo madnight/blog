@@ -6,6 +6,9 @@
     "version": "8.0.0"
   },
   "scripts": {
+    "predev": "node ci/stage-mesmer.mjs",
+    "prebuild": "node ci/stage-mesmer.mjs",
+    "pregen": "node ci/stage-mesmer.mjs",
     "dev": "rm -rf public && hexo clean && hexo generate --draft && hexo server --draft",
     "build": "rm -rf public && hexo clean && hexo generate && hexo generate",
     "gen": "hexo generate && hexo generate",
