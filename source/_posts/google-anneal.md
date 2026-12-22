@@ -7,13 +7,6 @@ categories:
   - Computer Science
 ---
 
-<div data-anneal-listen hidden aria-label="Article audio" role="group">
-  <button type="button" aria-label="Listen to the article">▶ Listen to the article</button>
-  <progress max="100" aria-label="Preparing neural text-to-speech engine" hidden></progress>
-  <span role="status" aria-live="polite"></span>
-</div>
-<script type="module" src="/js/anneal-listen.mjs"></script>
-
 ## Introduction and Historical Background
 
 Google Anneal[^1] is an open-source formal verification framework that combines Rust with the Lean 4 theorem prover. Its objective is to extend Rust's compile-time guarantees beyond memory safety to undefined-behavior freedom in unsafe code and arbitrary formally specified correctness properties.

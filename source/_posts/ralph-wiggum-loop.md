@@ -7,11 +7,6 @@ categories:
   - Computer Science
 ---
 
-<audio controls>
-  <source src="/audio/ralph-wiggum-loop.mp3" type="audio/mpeg">
-  Your browser does not support the audio element.
-</audio>
-
 The Ralph Wiggum Loop is an informal label for a practical pattern used in AI agent implementations: run an AI agent in an iterative loop that repeatedly attempts a task, executes or checks the attempt against a concrete criterion, and feeds the resulting feedback back into the next attempt. Named after the infamously high-pitched, hapless yet persistent character from *The Simpsons*, the term evokes a style of persistence that continues despite frequent mistakes.
 
 <img src="/images/ralph-wiggum-loop.png" alt="Ralph Wiggum Loop" style="float: right; max-width: 340px; margin: 0 0 1em 1.5em;">

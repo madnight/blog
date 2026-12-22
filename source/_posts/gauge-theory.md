@@ -8,12 +8,6 @@ categories:
 ---
 
 
-  <audio controls>
-    <source src="/audio/gauge-theory.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
 Gauge theory is a framework in physics that describes how the fundamental forces arise from underlying symmetries in the laws of nature. At its core is the principle of gauge symmetry, which means certain transformations can be applied to a system without changing any observable physics. These symmetries are more than mathematical curiosities – they dictate the existence of force-carrying fields and particles. In essence, all of the standard forces of nature (electromagnetism, the weak and strong nuclear forces, and even gravity in a broader sense) can be understood as consequences of gauge symmetries. A remarkable outcome of this principle is that it requires the existence of specific particles called gauge bosons, which mediate interactions between matter particles. Gauge theories form the foundation of the Standard Model of particle physics, which unifies three of the four fundamental forces under one theoretical umbrella. This article provides an in-depth exploration of gauge theory, covering its fundamental symmetry principles, historical development, role in force mediation, the mechanism of symmetry breaking that generates particle masses, and the broader implications for unifying forces in nature.
 
 ### Fundamental Principles of Gauge Symmetry and Gauge Invariance

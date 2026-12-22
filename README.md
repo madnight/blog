@@ -19,7 +19,8 @@ npm run dev
 
 ### Article Audio
 
-The build stages a checksum-pinned [Mesmer Heart v3](https://huggingface.co/mesmertech/mesm-tts)
+The shared post layout provides one narration button on every post. The build
+stages a checksum-pinned [Mesmer Heart v3](https://huggingface.co/mesmertech/mesm-tts)
 bundle, including its license and notices. This requires network access on the
 first build. Readers download the same-origin assets on first play; the worker
 synthesizes audio on the CPU without sending article text to any service.

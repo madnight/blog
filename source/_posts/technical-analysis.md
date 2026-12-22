@@ -7,11 +7,6 @@ categories:
   - Finance
 ---
 
-<audio controls>
-  <source src="/audio/technical-analysis.mp3" type="audio/mpeg">
-  Your browser does not support the audio element.
-</audio>
-
 Technical analysis is a method of evaluating financial markets by examining past market data - primarily prices and trading volumes - to forecast future price movements. Unlike fundamental analysis, which studies a company's financial performance and economic factors, technical analysis focuses on price patterns and statistics under the premise that all relevant information is already reflected in the market price. This approach is a form of active trading strategy and stands in contrast to modern portfolio theory and the efficient-market hypothesis, which hold that price changes are largely unpredictable. Over the years, the efficacy of technical analysis has been debated; some studies find limited or mixed evidence of its predictive power. Nevertheless, it has become a widespread practice among traders and investors, used in conjunction with charting tools and indicators to time entry and exit points in the market.[^4]
 
 ## Historical Development and Theoretical Context

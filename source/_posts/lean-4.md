@@ -7,13 +7,6 @@ categories:
   - Computer Science
 ---
 
-<div data-anneal-listen hidden aria-label="Article audio" role="group">
-  <button type="button" aria-label="Listen to the article">▶ Listen to the article</button>
-  <progress max="100" aria-label="Preparing neural text-to-speech engine" hidden></progress>
-  <span role="status" aria-live="polite"></span>
-</div>
-<script type="module" src="/js/anneal-listen.mjs"></script>
-
 ## Introduction
 
 Lean 4 is a dependently typed functional programming language and an interactive theorem prover. It allows mathematical statements, executable functions, and proofs about those functions to be expressed within one system. Its central contribution is a mechanism for constructing explicit evidence that a precisely stated claim follows from accepted definitions and assumptions.[^1]
