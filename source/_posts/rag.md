@@ -23,11 +23,6 @@ html, body {
 </style>
 
 
-  <audio controls>
-    <source src="/audio/rag.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
 Retrieval-Augmented Generation (RAG) is a technique that combines a language model's text generation ability with an external information retrieval process.[^1] In a traditional setting, an LLM (Large Language Model) generates answers using only the knowledge encoded in its training parameters. RAG, by contrast, allows the model to "consult" external data sources (documents, databases, web content, etc.) at query time. This means the model's responses aren't just based on what it "remembers" from training – they can include up-to-date, factual information fetched on the fly. Essentially, if a standard LLM is like a student taking a closed-book exam (answering from memory), a RAG system is like an open-book exam, where the student can lookup answers from a reference text. This dramatically improves the reliability of its answers. Use cases include offering chatbot access to internal company data or providing factual information solely from an authoritative source.
 
 ### Workflow of RAG

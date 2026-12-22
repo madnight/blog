@@ -7,11 +7,6 @@ categories:
   - Computer Science
 ---
 
-<audio controls>
-  <source src="/audio/nnue.mp3" type="audio/mpeg">
-  Your browser does not support the audio element.
-</audio>
-
 ## Origins and Development of NNUE in Chess Engines
 
 The Efficiently Updatable Neural Network (NNUE) originated in the Japanese computer shogi community. It was invented in 2018 by Yu Nasu, who introduced this neural-network-based evaluation approach to shogi as a replacement for traditional handcrafted evaluation functions[^1]. The name "NNUE" is a Japanese wordplay on Nue (a mythical chimera), and it is sometimes stylized as "ƎUИИ". In shogi engines (notably in adaptations of the open-source engine YaneuraOu), NNUE proved remarkably strong - reportedly reaching play on par with DeepMind's AlphaZero in that domain[^2]. The NNUE concept built on earlier ideas like piece-square tables indexed by king location (an idea used in Kunihito Hoki's shogi engine Bonanza), extending them with a neural network that could learn complex piece interactions[^2]. In essence, NNUE provided a way to combine the efficiency of classical evaluation tables with the flexibility of machine-learned patterns.

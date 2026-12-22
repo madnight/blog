@@ -13,6 +13,11 @@
         <hr class="solid">
     </section>
     <div class="content">
+        <div data-anneal-listen hidden aria-label="Article audio" role="group">
+            <button type="button" aria-label="Listen to the article">▶ Listen to the article</button>
+            <span role="status" aria-live="polite"></span>
+        </div>
+        <script type="module" src="<%= url_for('/js/anneal-listen.mjs') %>"></script>
         <%- page.content %>
     </div>
 </article>

@@ -7,13 +7,6 @@ categories:
   - Theoretical Physics
 ---
 
-<audio controls>
-  <source src="/audio/hubble-tension.mp3" type="audio/mpeg">
-  Your browser does not support the audio element.
-</audio>
-
-<br>
-
 The Hubble constant, H₀, encapsulates the present-day expansion rate of the universe by linking a galaxy’s recession speed to its distance, the slope of the linear relation first identified by Hubble. Because redshift stretches a galaxy’s light as space expands, combining redshift with an independent distance estimate yields this slope and turns a qualitative expansion into a measurable rate. This single parameter functions as a cosmic clock: a higher value implies that expansion has been faster and the universe is younger, while a lower value implies more time for galaxies and structures to assemble. Because H₀ is tied to the Friedmann equations that govern cosmic dynamics, it also acts as a bridge between observations and the content of the universe, connecting measures of matter and dark energy to the overall expansion history and turning distance measurements into a test of the entire cosmological framework.
 
 Over the last decade, cosmology has shifted from debating whether H₀ is closer to 50 or 100 to confronting an unexpected mismatch between two high‑precision approaches. Local measurements that rely on distance indicators in the nearby universe yield values around 70–76 km/s/Mpc, whereas inferences from the cosmic microwave background, interpreted through ΛCDM, sit near 67–68 km/s/Mpc. The gap is roughly nine percent, far larger than the quoted uncertainties, and is widely known as the Hubble tension, signifying a disagreement between late‑time and early‑time determinations that cannot be dismissed as statistical noise.[^1] In statistical terms, the mismatch now reaches several standard deviations, which would be unlikely if both methods were simply fluctuating around the same true value.

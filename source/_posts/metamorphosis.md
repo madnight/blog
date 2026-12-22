@@ -22,11 +22,6 @@ html, body {
 }
 </style>
 
-<audio controls>
-  <source src="/audio/kafka.mp3" type="audio/mpeg">
-  Your browser does not support the audio element.
-</audio>
-
 Today, I want to share the story of one of Kafka's most renowned works, the novella "The Metamorphosis," published in 1915 by Franz Kafka. I will present a condensed version of the story and include my own analysis.
 
 The employee Gregor Samsa wakes up one morning after restless dreams and has indeed turned into a bug: he looks down at himself, notices a carapace, sees tiny legs, and realizes he has changed into some sort of insect. But before he can even process what has happened to him, there is already a knock at the door-because normally he always leaves promptly for work, and since he didn’t show up on time, the chief clerk from the office immediately came over, rang the bell at the family’s apartment, and is now knocking on Gregor’s door.

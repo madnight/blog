@@ -7,13 +7,6 @@ categories:
   - Theoretical Physics
 ---
 
-  <audio controls>
-    <source src="/audio/compactification.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
-
 Our everyday experience is confined to a world with three spatial dimensions - length, width, and height - and one dimension of time. However, some of the most compelling and mathematically elegant theories in modern physics propose that the universe might possess more dimensions than we can directly perceive.[^1] To reconcile these theoretical frameworks with the observed four-dimensional reality, physicists have developed the concept of compactification. Compactification, in this context, refers to a theoretical process where extra spatial dimensions are effectively "shrunk" or "rolled up" to incredibly small sizes, rendering them undetectable with our current observational capabilities.[^2] This idea serves as a crucial link between the mathematical requirements of certain theories and the physical universe we experience.[^3] If a theory posits the existence of additional dimensions, but our observations are limited to four, then a mechanism like compactification becomes necessary to explain the discrepancy.
 
 ### Motivation for Higher Dimensions: Unifying the Fundamental Forces

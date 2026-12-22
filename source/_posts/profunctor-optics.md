@@ -7,12 +7,6 @@ categories:
   - Computer Science
 ---
 
-  <audio controls>
-    <source src="/audio/profunctor-optics.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
 Profunctor optics are a modern, category-theoretic generalization of optics - bidirectional data accessors used to focus on and update parts of a data structure. Classic examples of optics include lenses (for product types like records/tuples) and prisms (for sum types like variants or unions). Profunctor optics unify these and other optic flavors (such as isomorphisms and traversals) under a single abstract framework. This unification rests on principles from category theory: in particular, profunctors and their algebraic structure. By leveraging profunctors, we can compose different optics seamlessly and treat all of them within one formalism, overcoming limitations of earlier concrete representations. In what follows, we delve into the theoretical foundations of profunctor optics, explain how they generalize lenses and prisms, and discuss their implications for functional programming design.
 
 ### Category-Theoretic Foundations of Profunctor Optics

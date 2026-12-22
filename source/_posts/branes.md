@@ -23,12 +23,6 @@ html, body {
 </style>
 
 
-  <audio controls>
-    <source src="/audio/branes.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
 In string theory, a D-Brane (short for Dirichlet membrane) is an extended object - essentially a membrane-like surface - within the higher-dimensional space of the theory on which open strings can end. The “D” reflects the Dirichlet boundary condition that the string’s endpoints satisfy, a concept named after the mathematician J. P. G. Lejeune Dirichlet.[^10] In simple terms, a D-brane is a region in space where the endpoints of an open string are anchored or pinned down, rather than freely moving through space. This idea emerged when physicists realized that the ends of open strings weren’t just floating in space - it was as if they were tied to something, a surface or object that wasn’t originally part of early string theory. D-Branes were introduced to provide those “anchor” surfaces, and it turned out that these objects were not only possible but necessary for a consistent theory. In fact, when Joseph Polchinski and collaborators formalized D-branes around 1989, they discovered that D-branes are an intrinsic feature of string theory rather than an optional add-on.[^5] They carry energy and can even produce gravitational effects like ordinary mass. D-branes are typically classified by their spatial dimensionality: for example, a D0-brane is like a point particle, a D1-brane is a one-dimensional filament (a “D-string”), a D2-brane is a two-dimensional sheet or membrane, and so on. In superstring theories (which live in 10 spacetime dimensions), D-branes can have up to 9 spatial dimensions (plus time), while in the simpler 26-dimensional bosonic string theory one can have even higher-dimensional D25-branes filling space.[^10] The key insight is that open strings must end on D-branes: the brane provides the “home” for string endpoints. This was a revolutionary realization that launched what’s known as the second superstring revolution in the mid-1990s, reshaping our understanding of string theory’s ingredients.[^5]
 
 ### Physical Interpretation - Branes as Cosmic Membranes

@@ -8,14 +8,6 @@ categories:
 ---
 
 
-  <audio controls>
-    <source src="/audio/lambda-cdm.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
-
-
 In the ΛCDM cosmological model, the Universe's energy content is dominated by two unseen components – dark energy and dark matter – with only a small fraction composed of ordinary visible matter. This model assumes Einstein's general relativity is the correct theory of gravity on cosmic scales and that the Universe is homogeneous and isotropic on large scales (the cosmological principle). Within this framework, ΛCDM posits the following key components.
 
 
