@@ -6,14 +6,6 @@ subtitle: Life, Work, and Legacy
 categories:
   - Computer Science
 ---
-
-
-  <audio controls>
-    <source src="/audio/lambda-cdm.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
 <center>
 <img src="/images/lambda-cdm.png" width="500">
 </center>
@@ -94,6 +86,5 @@ In conclusion, Kurt Gödel's life and work exemplify the pursuit of absolute rig
 [^4]: Albert Einstein quote in Jim Holt, "Time Bandits," *The New Yorker*, Feb. 28, 2005.
 [^5]: Gödel's 1931 paper and Hilbert's program discussed in *Britannica*.
 [^6]: Institute for Advanced Study, "Kurt Gödel: Life, Work, and Legacy" (archival article).
-
 
 
