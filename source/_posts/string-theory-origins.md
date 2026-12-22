@@ -8,12 +8,6 @@ categories:
 ---
 
 
-  <audio controls>
-    <source src="/audio/string-theory-origins.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
 String theory represents one of the most ambitious frameworks in theoretical physics, attempting to reconcile quantum mechanics with general relativity and potentially describe all fundamental forces and particles in nature. This theory has undergone significant evolution since its inception, transforming from a model of strong nuclear interactions to a candidate for a unified theory of everything.
 
 ### Historical Background and Motivation

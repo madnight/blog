@@ -7,13 +7,6 @@ categories:
   - Computer Science
 ---
 
-<div data-anneal-listen hidden aria-label="Article audio" role="group">
-  <button type="button" aria-label="Listen to the article">▶ Listen to the article</button>
-  <progress max="100" aria-label="Preparing neural text-to-speech engine" hidden></progress>
-  <span role="status" aria-live="polite"></span>
-</div>
-<script type="module" src="/js/anneal-listen.mjs"></script>
-
 ## Introduction
 
 On December 17, 2026, Anthropic published Rattle, an experimental Rust-like systems programming language that combines deductive program verification with a formally specified compiler backend. Its design addresses a fundamental problem in AI-assisted software engineering: how can increasingly autonomous agents produce complex, high-performance programs without requiring humans to trust every line of generated code?[^1]

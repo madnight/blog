@@ -7,11 +7,6 @@ categories:
   - Theoretical Physics
 ---
 
-  <audio controls>
-    <source src="/audio/planet9.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
 Astronomers have long considered the possibility of additional, yet undiscovered planets in the solar system. The discovery of Neptune in 1846, based on mathematical predictions, demonstrated the potential for identifying new planets through indirect evidence. In recent years, some researchers have proposed the existence of a ninth planet, referred to as Planet 9, to explain certain orbital patterns observed in the outer solar system.[^2] This report outlines the development of the Planet 9 hypothesis, examining the key observations that have contributed to this idea and assessing the current state of the supporting evidence.
 
 ![](/images/planet9.png)

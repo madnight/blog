@@ -23,13 +23,6 @@ html, body {
 </style>
 
 
-  <audio controls>
-    <source src="/audio/ekpyrotic.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
-
 The standard cosmological model suggests that the universe began with a singular event known as the Big Bang. According to this view, space, time, and matter all originated from a single point of infinite density, expanding outward to form the universe we observe today.[^1] However, the ekpyrotic universe model provides an alternative explanation, suggesting that the universe did not originate from a singularity but rather from a slow, contracting phase followed by a transition into expansion.[^2]
 
 This model is based on ideas from string theory and brane cosmology, which propose that our universe may be a three-dimensional structure (a "brane") existing within a higher-dimensional space. The key feature of the ekpyrotic model is the idea that our universe was shaped by a collision between branes in this extra-dimensional space.[^3]

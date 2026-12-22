@@ -1,12 +1,11 @@
 const AudioContext = window.AudioContext || window.webkitAudioContext;
-const ENGINE_PREPARATION = 'Preparing neural text-to-speech engine';
 const START_BUFFER_SECONDS = 5;
 const LOOKAHEAD_SECONDS = 12;
 const MAX_BUFFER_CHUNKS = 16;
 
 function initialize() {
   const player = document.querySelector('[data-anneal-listen]');
-  // Opt in through the article markup. Mesmer uses CPU WebAssembly, not WebGPU.
+  // The post layout provides the control. Mesmer uses CPU WebAssembly, not WebGPU.
   if (player && AudioContext && window.Worker && typeof WebAssembly === 'object') mount(player);
 }
 
@@ -38,7 +37,6 @@ function collectParagraphs(player) {
 
 function mount(player) {
   const button = player.querySelector('button');
-  const progress = player.querySelector('progress');
   const status = player.querySelector('[role="status"]');
   let context, worker, session;
   player.hidden = false;
@@ -47,14 +45,8 @@ function mount(player) {
     const symbol = label === 'Pause' ? '⏸' : '▶';
     button.textContent = symbol + ' ' + label;
     button.setAttribute('aria-label', label === 'Listen to the article' ? label : label + ' article');
-    button.hidden = false;
-  }
-
-  function showLoading(message) {
-    button.hidden = true;
-    progress.removeAttribute('value');
-    progress.hidden = false;
-    status.textContent = message;
+    button.disabled = false;
+    button.removeAttribute('aria-busy');
   }
 
   function finish(state, failed = false) {
@@ -69,8 +61,7 @@ function mount(player) {
       worker?.terminate();
       worker = undefined;
     }
-    progress.hidden = true;
-    status.textContent = failed ? 'Audio could not start. Try again.' : 'Finished';
+    status.textContent = failed ? 'Audio playback failed. Try again.' : '';
     setButton('Listen to the article');
   }
 
@@ -99,7 +90,6 @@ function mount(player) {
         if (state.done) return finish(state);
         state.playing = false;
         state.nextAt = 0;
-        showLoading('Buffering audio…');
       }
       pull(state);
     };
@@ -113,26 +103,14 @@ function mount(player) {
     state.buffers.length = 0;
     state.bufferedSeconds = 0;
     state.playing = true;
-    progress.hidden = true;
     status.textContent = '';
-    setButton('Pause');
+    setButton(state.paused ? 'Resume' : 'Pause');
   }
 
   function receive({ data }) {
     const state = session;
     if (!state) return;
     switch (data.type) {
-      case 'download': {
-        const percent = Math.floor(data.percent);
-        if (!progress.hidden && progress.value === percent) break;
-        progress.hidden = false;
-        progress.value = percent;
-        status.textContent = ENGINE_PREPARATION + ': ' + percent + '%';
-        break;
-      }
-      case 'prepare':
-        showLoading('Starting streaming…');
-        break;
       case 'ready':
         pull(state);
         break;
@@ -159,7 +137,6 @@ function mount(player) {
           } else {
             state.buffers.push(buffer);
             state.bufferedSeconds += buffer.duration;
-            status.textContent = 'Buffering audio…';
             startBufferedPlayback(state);
           }
           pull(state);
@@ -172,6 +149,7 @@ function mount(player) {
   }
 
   button.addEventListener('click', async () => {
+    if (button.disabled) return;
     if (session) {
       const state = session;
       try {
@@ -193,7 +171,9 @@ function mount(player) {
 
     const state = { sources: new Set(), buffers: [], bufferedSeconds: 0, nextAt: 0 };
     session = state;
-    showLoading(ENGINE_PREPARATION + '…');
+    status.textContent = '';
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     try {
       context ??= new AudioContext();
       await context.resume(); // Must be requested from the button gesture.

@@ -16,30 +16,19 @@ function worker({ failLoad, failRun } = {}) {
       yield new Float32Array(19000).fill(0.3);
     } };
   } };
-  let downloads = 0;
-  const ctx = { self: {}, fixture, URL, Uint8Array, Float32Array, console: { error() {} },
-    postMessage: (data) => messages.push(data),
-    async fetch() {
-      downloads++;
-      let sent = false;
-      return { ok: true, body: { getReader: () => ({ async read() {
-        if (sent) return { done: true };
-        sent = true;
-        return { done: false, value: new Uint8Array(929992) };
-      }, async cancel() {} }) } };
-    } };
+  const ctx = { self: {}, fixture, URL, Float32Array, console: { error() {} },
+    postMessage: (data) => messages.push(data) };
   vm.runInNewContext(source.replaceAll('import.meta.url', '"https://test.example/js/worker.mjs"')
     .replace('import(runtimeUrl)', 'Promise.resolve(fixture)'), ctx);
   const send = async (type, extra) => await ctx.self.onmessage({ data: { type, ...extra } });
-  return { calls, messages, downloads: () => downloads, start: () => send('start', {paragraphs: ['First.', 'Second.']}), pull: () => send('pull') };
+  return { calls, messages, start: () => send('start', {paragraphs: ['First.', 'Second.']}), pull: () => send('pull') };
 }
 
-test('loads Mesmer once, reports real weight progress and streams paragraphs in sequence', async () => {
+test('loads Mesmer once and streams paragraphs in sequence', async () => {
   const w = worker(); await w.start();
-  assert.equal(w.downloads(), 1);
   assert.equal(w.calls.length, 1);
-  assert.ok(w.calls[0].model instanceof Uint8Array);
-  assert.equal(w.messages.find(m => m.type === 'download').percent, 100);
+  assert.equal(w.calls[0].model, 'v3');
+  assert.equal(w.messages.some(m => m.type === 'download'), false);
   assert.equal(w.messages.at(-1).type, 'ready');
   await w.pull(); await w.pull(); await w.pull();
   const audio = w.messages.filter(m => m.type === 'audio');
@@ -49,7 +38,6 @@ test('loads Mesmer once, reports real weight progress and streams paragraphs in 
   assert.ok(audio[0].samples[0] < audio[1].samples[0]);
   assert.equal(w.messages.at(-1).type, 'done');
   await w.start();
-  assert.equal(w.downloads(), 1);
   assert.equal(w.calls.length, 1);
 });
 
@@ -72,7 +60,7 @@ function page(gpu, { pathname = '/google-anneal/', hasPlayer = true } = {}) {
   return { player, init };
 }
 for (const pathname of ['/google-anneal/', '/lean-4/', '/anthropic-rattle/', '/2027/', '/future-article/']) {
-  test('mounts an opted-in article with no WebGPU and no model download: ' + pathname, async () => {
+  test('mounts an article with no WebGPU and no model download: ' + pathname, async () => {
     const { player, init } = page(undefined, { pathname });
     await init();
     assert.equal(player.hidden, false);
@@ -87,18 +75,17 @@ test('does not probe WebGPU', async () => {
   assert.equal(player.hidden, false);
 });
 
-test('does not mount an article that did not opt in', async () => {
+test('does not mount a non-article page', async () => {
   const { player, init } = page(undefined, { hasPlayer: false });
   await init();
   assert.equal(player.hidden, true);
 });
 
 function playback() {
-  const button = { addEventListener(_name, callback) { this.click = callback; }, setAttribute() {} };
-  const progress = { removeAttribute() {} };
+  const button = { addEventListener(_name, callback) { this.click = callback; }, setAttribute() {}, removeAttribute() {} };
   const status = {};
   const paragraph = { parentElement: { closest() { return null; } }, matches() { return false; }, textContent: 'A sentence.' };
-  const player = { querySelector: s => s === 'button' ? button : s === 'progress' ? progress : status,
+  const player = { querySelector: s => s === 'button' ? button : status,
     parentElement: { cloneNode: () => ({ querySelectorAll: s => s.startsWith('h2') ? [paragraph] : [] }) } };
   const scheduled = [], messages = [];
   let worker, audio;
@@ -114,8 +101,8 @@ function playback() {
   vm.runInNewContext(pageSource.replace('import.meta.url', '"https://test.example/script"') + '\nmount(player);', {
     player, document: { readyState: 'loading' }, window: { AudioContext, addEventListener() {} }, Worker, URL,
   });
-  return { button, progress, status, scheduled, messages,
-    download(percent) { worker.onmessage({ data: { type: 'download', percent } }); },
+  return { button, status, scheduled, messages,
+    fail() { worker.onmessage({ data: { type: 'error' } }); },
     async start() { await button.click(); worker.onmessage({ data: { type: 'ready' } }); },
     chunk(seconds) { worker.onmessage({ data: { type: 'audio', samples: { length: seconds * 24000 }, sampleRate: 24000 } }); },
     done() { worker.onmessage({ data: { type: 'done' } }); },
@@ -147,14 +134,16 @@ test('plays a short article even if it ends before the startup buffer fills', as
   p.done();
   assert.equal(p.scheduled.length, 1);
   p.drain();
-  assert.equal(p.status.textContent, 'Finished');
+  assert.equal(p.status.textContent, '');
+  assert.match(p.button.textContent, /Listen to the article$/);
 });
 
 test('rebuilds the buffer after running out of audio', async () => {
   const p = playback(); await p.start();
   p.chunk(5);
   p.drain();
-  assert.equal(p.status.textContent, 'Buffering audio…');
+  assert.equal(p.status.textContent, '');
+  assert.match(p.button.textContent, /Pause$/);
   p.chunk(2);
   assert.equal(p.scheduled.length, 1);
   p.chunk(3);
@@ -169,22 +158,26 @@ test('still requests the next chunk when one long chunk exceeds lookahead', asyn
   assert.equal(p.messages.filter(x => x === 'pull').length, 2);
 });
 
-test('shows engine preparation progress and uses only the button during playback', async () => {
+test('keeps one button, silently buffers, and then switches between pause and resume', async () => {
   const p = playback();
   await p.start();
-  assert.equal(p.status.textContent, 'Preparing neural text-to-speech engine…');
-  p.download(42.8);
-  assert.equal(p.status.textContent, 'Preparing neural text-to-speech engine: 42%');
-  assert.equal(p.progress.value, 42);
-
-  p.chunk(5);
+  assert.equal(p.button.disabled, true);
   assert.equal(p.status.textContent, '');
-  assert.equal(p.progress.hidden, true);
+  p.chunk(5);
+  assert.equal(p.button.disabled, false);
   assert.match(p.button.textContent, /Pause$/);
   await p.button.click();
   assert.match(p.button.textContent, /Resume$/);
-  assert.equal(p.status.textContent, '');
   await p.button.click();
   assert.match(p.button.textContent, /Pause$/);
   assert.equal(p.status.textContent, '');
+});
+
+test('restores the button and reports a failure instead of leaving it disabled', async () => {
+  const p = playback();
+  await p.start();
+  p.fail();
+  assert.equal(p.button.disabled, false);
+  assert.match(p.button.textContent, /Listen to the article$/);
+  assert.match(p.status.textContent, /Try again/);
 });

@@ -6,12 +6,6 @@ subtitle: A Geometric Framework for Space-Time and Quantum Physics
 categories:
   - Theoretical Physics
 ---
-  <audio controls>
-    <source src="/audio/twistor.mp3" type="audio/mpeg">
-    Your browser does not support the audio element.
-  </audio>
-
-
 Twistor theory, conceived by Sir Roger Penrose in the 1960s, represents a radical reimagining of the mathematical foundations of physics. By encoding the geometry of space-time into complex projective spaces known as twistor spaces, this framework challenges conventional notions of locality and offers novel insights into quantum gravity, particle physics, and the unification of fundamental forces.[^4] While rooted in abstract geometry, twistor theory has catalyzed advancements in scattering amplitude calculations, integrable systems, and string theory, bridging pure mathematics with theoretical physics.[^2] This report synthesizes its core principles, historical evolution, and implications, emphasizing intuitive explanations over mathematical formalism to make its profound ideas accessible to a broad audience.
 
 ### Historical Context
