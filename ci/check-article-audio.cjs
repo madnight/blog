@@ -5,43 +5,56 @@ const { test } = require('node:test');
 const path = require('node:path');
 const source = fs.readFileSync(path.join(__dirname, '../source/js/anneal-listen-worker.mjs'), 'utf8');
 
-// Exercise the real worker protocol; replace only external model and GPU APIs.
-function worker({ failLoad, failRun, failLater } = {}) {
+function worker({ failLoad, failRun } = {}) {
   const calls = [], messages = [];
-  class TextSplitterStream { push() {} flush() {} close() {} }
-  const KokoroTTS = { async from_pretrained(_id, { device, dtype, progress_callback }) {
-    calls.push([device, dtype]);
-    if (device === 'webgpu' && failLoad) throw Error('GPU init');
-    progress_callback({ file: 'model.onnx', status: 'progress', loaded: 2, total: 4 });
-    return { async *stream() {
-      if (device === 'webgpu' && failRun) throw Error('GPU inference');
-      yield { audio: { audio: [0.1], sampling_rate: 24000 } };
-      if (device === 'webgpu' && failLater) throw Error('GPU lost after audio');
+  const fixture = { async loadParadee(opts) {
+    calls.push(opts);
+    if (failLoad) throw Error('CPU init failed');
+    return { sampleRate: 24000, async *stream(text) {
+      yield new Float32Array(5000).fill(text === 'First.' ? 0.1 : 0.2);
+      if (failRun) throw Error('CPU synthesis failed');
+      yield new Float32Array(19000).fill(0.3);
     } };
   } };
-  const ctx = { self: {}, fixture: { KokoroTTS, TextSplitterStream }, console: { warn() {}, error() {} },
-    postMessage: (data) => messages.push(data) };
-  vm.runInNewContext(source.replace('await import(moduleUrl)', 'fixture'), ctx);
-  return { calls, messages, async start() { await ctx.self.onmessage({ data: { type: 'start', paragraphs: ['One.'] } }); },
-    async pull() { await ctx.self.onmessage({ data: { type: 'pull' } }); } };
+  let downloads = 0;
+  const ctx = { self: {}, fixture, URL, Uint8Array, Float32Array, console: { error() {} },
+    postMessage: (data) => messages.push(data),
+    async fetch() {
+      downloads++;
+      let sent = false;
+      return { ok: true, body: { getReader: () => ({ async read() {
+        if (sent) return { done: true };
+        sent = true;
+        return { done: false, value: new Uint8Array(929992) };
+      }, async cancel() {} }) } };
+    } };
+  vm.runInNewContext(source.replaceAll('import.meta.url', '"https://test.example/js/worker.mjs"')
+    .replace('import(runtimeUrl)', 'Promise.resolve(fixture)'), ctx);
+  const send = async (type, extra) => await ctx.self.onmessage({ data: { type, ...extra } });
+  return { calls, messages, downloads: () => downloads, start: () => send('start', {paragraphs: ['First.', 'Second.']}), pull: () => send('pull') };
 }
-const gpu = ['webgpu', 'fp32'];
-test('uses only FP32 WebGPU and reuses the loaded model', async () => {
-  const w = worker(); await w.start(); await w.pull(); await w.pull(); await w.start(); await w.pull();
-  assert.deepEqual(w.calls, [gpu]); assert.equal(w.messages.at(-1).type, 'audio');
-});
-for (const opts of [{ failLoad: true }, { failRun: true }]) test('never retries on CPU: '+JSON.stringify(opts), async () => {
-  const w = worker(opts); await w.start(); await w.pull();
-  assert.deepEqual(w.calls, [gpu]); assert.equal(w.messages.at(-1).type, 'error');
+
+test('loads Mesmer once, reports real weight progress and streams paragraphs in sequence', async () => {
+  const w = worker(); await w.start();
+  assert.equal(w.downloads(), 1);
+  assert.equal(w.calls.length, 1);
+  assert.ok(w.calls[0].model instanceof Uint8Array);
+  assert.equal(w.messages.find(m => m.type === 'download').percent, 100);
+  assert.equal(w.messages.at(-1).type, 'ready');
+  await w.pull(); await w.pull(); await w.pull();
+  const audio = w.messages.filter(m => m.type === 'audio');
+  assert.equal(audio.length, 2);
+  assert.equal(audio[0].samples.length, 24000);
+  assert.equal(audio[0].sampleRate, 24000);
+  assert.ok(audio[0].samples[0] < audio[1].samples[0]);
+  assert.equal(w.messages.at(-1).type, 'done');
+  await w.start();
+  assert.equal(w.downloads(), 1);
+  assert.equal(w.calls.length, 1);
 });
 
-test('does not repeat spoken text if WebGPU fails mid-article', async () => {
-  const w = worker({ failLater: true });
-  await w.start();
-  await w.pull();
-  assert.equal(w.messages.at(-1).type, 'audio');
-  await w.pull();
-  assert.deepEqual(w.calls, [gpu]);
+for (const opts of [{ failLoad: true }, { failRun: true }]) test('reports an engine failure: '+JSON.stringify(opts), async () => {
+  const w = worker(opts); await w.start(); await w.pull();
   assert.equal(w.messages.at(-1).type, 'error');
 });
 
@@ -58,47 +71,24 @@ function page(gpu, { pathname = '/google-anneal/', hasPlayer = true } = {}) {
   });
   return { player, init };
 }
-for (const [label, adapter] of [
-  ['no WebGPU', undefined],
-  ['no adapter', { async requestAdapter() { return null; } }],
-  ['adapter probe fails', { async requestAdapter() { throw Error('adapter failed'); } }],
-]) test('keeps the player hidden with '+label, async () => {
-  const { player, init } = page(adapter);
-  await init();
-  assert.equal(player.hidden, true);
-});
-
-test('shows the player only after confirming WebGPU, even without shader-f16', async () => {
-  let resolve;
-  const { player, init } = page({ requestAdapter: () => new Promise(ok => { resolve = ok; }) });
-  const result = init();
-  assert.equal(player.hidden, true);
-  assert.equal(typeof resolve, 'function');
-  resolve({ features: new Set() });
-  await result;
-  assert.equal(player.hidden, false);
-});
-
-for (const pathname of ['/google-anneal/', '/lean-4/', '/anthropic-rattle/', '/2027/', '/future-article/', '/another-article']) {
-  test('mounts an opted-in article independently of its URL: ' + pathname, async () => {
-    const { player, init } = page({ async requestAdapter() { return {}; } }, { pathname });
+for (const pathname of ['/google-anneal/', '/lean-4/', '/anthropic-rattle/', '/2027/', '/future-article/']) {
+  test('mounts an opted-in article with no WebGPU and no model download: ' + pathname, async () => {
+    const { player, init } = page(undefined, { pathname });
     await init();
     assert.equal(player.hidden, false);
   });
 }
 
-test('does not request WebGPU on pages without the player markup', async () => {
+test('does not probe WebGPU', async () => {
   let probes = 0;
-  const { player, init } = page({ async requestAdapter() { probes++; return {}; } }, {
-    pathname: '/future-article/', hasPlayer: false,
-  });
+  const { player, init } = page({ async requestAdapter() { probes++; throw Error('No GPU'); } });
   await init();
   assert.equal(probes, 0);
-  assert.equal(player.hidden, true);
+  assert.equal(player.hidden, false);
 });
 
-test('keeps new articles hidden without a usable WebGPU adapter', async () => {
-  const { player, init } = page({ async requestAdapter() { return null; } }, { pathname: '/2027/' });
+test('does not mount an article that did not opt in', async () => {
+  const { player, init } = page(undefined, { hasPlayer: false });
   await init();
   assert.equal(player.hidden, true);
 });

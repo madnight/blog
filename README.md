@@ -4,7 +4,7 @@ Based on [Hexo](https://hexo.io).
 
 ### Install
 
-Use Node.js 22 and Yarn Classic:
+Use Node.js 22, Yarn Classic, and curl:
 
 ```bash
 git submodule update --init --recursive
@@ -16,6 +16,13 @@ yarn install --frozen-lockfile
 ```bash
 npm run dev
 ```
+
+### Article Audio
+
+The build stages a checksum-pinned [Mesmer Heart v3](https://huggingface.co/mesmertech/mesm-tts)
+bundle, including its license and notices. This requires network access on the
+first build. Readers download the same-origin assets on first play; the worker
+synthesizes audio on the CPU without sending article text to any service.
 
 ### Deploy
 
