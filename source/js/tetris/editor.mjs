@@ -1,4 +1,4 @@
-import {mount} from '../sluice.mjs'
+import {mount} from '../tetris.mjs'
 
 const editor = document.querySelector('textarea')
 const status = document.querySelector('pre')
@@ -9,7 +9,7 @@ const artifacts = document.querySelector('#artifacts')
 const previous = document.querySelector('#previous')
 const version = document.querySelector('#version')
 const switchGame = document.querySelector('#switch')
-const cacheKey = 'sluice:last-build:v1'
+const cacheKey = 'tetris:last-build:v1'
 let game, saved, article, activeSource
 
 function showGame(module, source, label, start = false) {
@@ -73,9 +73,9 @@ async function prepare() {
       // The prebuilt game also works without shared memory.
     }
   }
-  const response = await fetch('../sluice.wasm')
+  const response = await fetch('../tetris.wasm')
   const module = await WebAssembly.compile(await response.arrayBuffer())
-  const [source] = WebAssembly.Module.customSections(module, 'Sluice.lean')
+  const [source] = WebAssembly.Module.customSections(module, 'Tetris.lean')
   article = new TextDecoder().decode(source)
   editor.value = article
   showGame(module, article, 'Article build')

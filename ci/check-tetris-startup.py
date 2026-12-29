@@ -1,7 +1,7 @@
 """Optional local timing check. Serve public/ and pass its origin and browser.
 
 Example with Python Playwright and its Firefox binary installed:
-    python3 ci/check-sluice-startup.py http://localhost:8000 firefox
+    python3 ci/check-tetris-startup.py http://localhost:8000 firefox
 """
 import argparse
 import time
@@ -21,7 +21,7 @@ with sync_playwright() as playwright:
         requests = []
         page.on('request', lambda request: requests.append(request.url))
         start = time.monotonic()
-        page.goto(args.origin.rstrip('/') + '/js/sluice/', timeout=5000)
+        page.goto(args.origin.rstrip('/') + '/js/tetris/', timeout=5000)
         page.locator('#play').click(timeout=5000)
         assert page.locator('#play').inner_text() == 'Pause'
         canvas = page.locator('canvas')
@@ -32,6 +32,6 @@ with sync_playwright() as playwright:
         elapsed = time.monotonic() - start
         print(f'{args.browser} {browser.version} trial {trial + 1}: {elapsed:.3f}s')
         assert elapsed < 5
-        assert not any('/sluice/tools/' in url for url in requests)
+        assert not any('/tetris/tools/' in url for url in requests)
         page.close()
     browser.close()

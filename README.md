@@ -25,16 +25,16 @@ bundle, including its license and notices. This requires network access on the
 first build. Readers download the same-origin assets on first play; the worker
 synthesizes audio on the CPU without sending article text to any service.
 
-### Sluice
+### Tetris
 
-The first build fetches pinned Lean and LLVM assets with `ci/stage-sluice.py`.
-The editor at `/js/sluice/` needs HTTPS or localhost. Its service worker
+The first build fetches pinned Lean and LLVM assets with `ci/stage-tetris.py`.
+The editor at `/js/tetris/` needs HTTPS or localhost. Its service worker
 sets isolation headers only for that directory. The ordinary article loads
 only the small prebuilt game. The editor loads the compiler on Compile & Run.
 
 After editing the Lean blocks, put the official Lean 4.10.0 Linux release
-on PATH and run `python3 ci/build-sluice.py` followed by
-`node ci/check-sluice.mjs`. Commit the updated `source/js/sluice.wasm`.
+on PATH and run `python3 ci/build-tetris.py` followed by
+`node ci/check-tetris.mjs`. Commit the updated `source/js/tetris.wasm`.
 Test browser compilation by changing `n * n` to `10 * n` in the editor.
 The compiled module should award 20 points for two rows. The browser uses
 Lean 4.28.0-pre and can produce a different binary.

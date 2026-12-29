@@ -1,13 +1,13 @@
 // The theme replaces document.body.innerHTML during DOMContentLoaded.
 document.addEventListener('DOMContentLoaded', async () => {
-  const root = document.querySelector('#sluice')
+  const root = document.querySelector('#tetris')
   if (!root) return
   const status = root.querySelector('output')
   try {
-    const response = await fetch('/js/sluice.wasm')
+    const response = await fetch('/js/tetris.wasm')
     if (!response.ok) throw Error(response.statusText)
     const {module, instance} = await WebAssembly.instantiate(await response.arrayBuffer())
-    const [source] = WebAssembly.Module.customSections(module, 'Sluice.lean')
+    const [source] = WebAssembly.Module.customSections(module, 'Tetris.lean')
     root.querySelector('#listing').href = URL.createObjectURL(new Blob([source], {type:'text/plain'}))
     mount(root, instance.exports)
   } catch (error) {

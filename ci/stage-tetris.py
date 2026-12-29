@@ -1,4 +1,4 @@
-"""Stage pinned browser compilers. Only Init is required by Sluice."""
+"""Stage pinned browser compilers. Only Init is required by Tetris."""
 import gzip
 import hashlib
 import io
@@ -7,9 +7,9 @@ import subprocess
 import tarfile
 
 root = Path(__file__).resolve().parents[1]
-dest = root / 'source/js/sluice/tools'
+dest = root / 'source/js/tetris/tools'
 dest.mkdir(exist_ok=True)
-cache = root / 'cache/sluice'
+cache = root / 'cache/tetris'
 cache.mkdir(parents=True, exist_ok=True)
 raw = 'https://raw.githubusercontent.com/'
 llvm = raw + 'binji/wasm-clang/648c4a89997a351eef75cdaec3ef5b89d4937dec/'
@@ -85,6 +85,6 @@ for name, url, sha in [
     (dest / name).write_bytes(fetch(url, sha).read_bytes())
 
 size = sum(path.stat().st_size for path in dest.parent.rglob('*') if path.is_file())
-print(f'Sluice compiler assets: {size:,} bytes')
+print(f'Tetris compiler assets: {size:,} bytes')
 if size >= 99_000_000:
     raise ValueError('Browser compiler exceeds download budget')

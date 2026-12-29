@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const post = readFileSync('source/_posts/lean-sluice.md', 'utf8')
+const post = readFileSync('source/_posts/lean-tetris.md', 'utf8')
 const blocks = [...post.matchAll(/{% vimhl lean true %}\n([\s\S]*?)\n{% endvimhl %}/g)]
-const module = new WebAssembly.Module(readFileSync('source/js/sluice.wasm'))
+const module = new WebAssembly.Module(readFileSync('source/js/tetris.wasm'))
 assert.deepEqual(WebAssembly.Module.imports(module), [])
-const [source] = WebAssembly.Module.customSections(module, 'Sluice.lean')
+const [source] = WebAssembly.Module.customSections(module, 'Tetris.lean')
 assert.equal(Buffer.from(source).toString(), blocks.map(m => m[1]).join('\n\n') + '\n')
 
 const game = new WebAssembly.Instance(module).exports
