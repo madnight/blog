@@ -2,7 +2,7 @@
 title: Sluice
 date: 2026-12-29
 tags: ["lean", "functional programming"]
-subtitle: Interpreting a Falling-Block Game in Lean 4 on a Static Page
+subtitle: Compiling a Lean 4 Game to WebAssembly
 categories:
   - Computer Science
 ---
@@ -13,96 +13,119 @@ In Sluice, two adjacent stacks fall together. As soon as one touches the pile, t
 
 <div id="sluice" style="text-align:center">
 <canvas width="300" height="528" style="width:min(100%,240px);display:block;margin:auto" aria-label="Sluice game board"></canvas>
-<output aria-live="polite">Loading Lean definitions…</output>
+<output aria-live="polite">Loading WebAssembly…</output>
 <div><button id="play">Start</button> <button id="reset">Reset</button></div>
 <div><button data-key="ArrowLeft" aria-label="Left">←</button> <button data-key="ArrowUp">Swap</button> <button data-key="Space">Drop</button> <button data-key="ArrowRight" aria-label="Right">→</button></div>
-<a id="listing" download="Sluice.lean">View source</a> · <a href="/js/sluice.mjs">Interpreter</a>
+<a id="listing" download="Sluice.lean">View source</a> · <a href="/js/sluice.wasm">WebAssembly</a> · <a href="/js/sluice.mjs">Browser code</a>
 </div>
 <script type="module" src="/js/sluice.mjs"></script>
 
 Use the buttons or the left and right arrow keys. Up exchanges the stacks, down advances one step and the space bar drops the pair. Pause before scrolling away.
 
+## From Lean to the Browser
+
+Pressing Drop sends an event code alongside the state and a random seed to a WebAssembly function compiled from the `step` definition below. The function returns the entire next game state. Even the question of which cells to paint orange is answered by [Lean 4](/lean-4/).
+
+The [build script](https://github.com/madnight/blog/blob/master/ci/build-sluice.py) concatenates the code boxes, runs `lean -c` and compiles the resulting C with the Clang and linker included in the Lean 4.10.0 Linux release. All exported functions take and return unboxed integers. This keeps the game independent of the Lean heap and garbage collector.
+
+View source reads the compiler input from a custom section of the running WebAssembly module. To reproduce the binary, run `python3 ci/build-sluice.py` at the repository root with that Lean release on the path and compare `source/js/sluice.wasm` with the download.
+
 ## Five Digits
 
-The browser reads the following code boxes in order. **View source** extracts the same text into a Lean file. The small [interpreter](/js/sluice.mjs) implements just the fragment used here. It evaluates natural number expressions and function applications, leaving type checking to [Lean 4](/lean-4/) when the file is checked separately.
+Each column holds at most eleven cells, so four bits suffice for its height. The least significant digit represents column zero. For instance, `0x23` denotes a pile of three cells next to a pile of two.
 
 {% vimhl lean true %}
-def height (board x : Nat) : Nat :=
-  (board / (16 ^ x)) % 16
+def height (b x : UInt64) : UInt64 :=
+  (b >>> (4 * x)) &&& 15
 
-def lower (a b : Nat) : Nat :=
-  if a ≤ b then a else b
+def floorAt (b x : UInt64) : UInt64 :=
+  max (height b x) (height b (x + 1))
 
-def higher (a b : Nat) : Nat :=
-  if a ≤ b then b else a
+def rows (b : UInt64) : UInt64 :=
+  min (min (height b 0) (height b 1))
+    (min (height b 2) (min (height b 3) (height b 4)))
 {% endvimhl %}
 
-Column zero occupies the least significant hexadecimal digit. For example, 35 is twice 16 plus 3, so its first two heights are 3 and 2. A column holds at most eleven cells. Adding a legal stack can therefore never carry into the next digit.
+The two stacks travel side by side. The higher of the two columns determines where the pair stops. Since the stacks then settle independently, no cavities remain. The shortest column therefore counts the complete rows.
 
-## Contact
+## Packing the State
 
-The two stacks have a common bottom coordinate, measured from the floor. If the underlying heights are 3 and 2, the pair stops at 3. Moving sideways is legal only if both destination columns fit beneath the current bottom.
+The board occupies bits 0 through 19. Two bits for the horizontal position, four for the vertical position and two for the size of the left stack bring the total to 28. Bit 28 records a blocked entry. The remaining bits hold the score.
 
 {% vimhl lean true %}
-def floorAt (board x : Nat) : Nat :=
-  higher (height board x) (height board (x + 1))
+def pack (b x y left pts : UInt64) : UInt64 :=
+  b + (x <<< 20) + (y <<< 22) + (left <<< 26) + (pts <<< 29)
 
-def move (board x y target : Nat) : Nat :=
-  if target ≤ 3 then
-    if floorAt board target ≤ y then target else x
-  else x
+@[export score]
+def score (s : UInt64) : UInt64 := s >>> 29
 
-def shift (b x y direction : Nat) : Nat :=
-  move b x y ((x + direction) - 1)
+@[export ended]
+def ended (s : UInt64) : UInt64 := (s >>> 28) &&& 1
 
-def descend (board x y : Nat) : Nat :=
-  higher (floorAt board x) (y - 1)
+@[export spawn]
+def spawn (b pts seed : UInt64) : UInt64 :=
+  let blocked : UInt64 := if floorAt b 1 > 9 then 0x10000000 else 0
+  pack b 1 9 (1 + seed % 2) pts + blocked
 {% endvimhl %}
 
-The direction is 0 for left and 2 for right. The left stack can occupy columns 0 through 3. Lean's natural number subtraction saturates at zero, so a move to the left from column zero stays there. The same property keeps the falling pair above the floor.
+The two stacks contain three cells between them. The low bit of a random input determines which side gets the extra cell. The bottom starts at height 9, leaving room for the taller stack.
 
-## Splitting the Pair
+## Splitting and Draining
 
-Each pair contains three cells. Its left stack has either one or two cells. Subtracting that size from three gives the size on the right, and applying the same function again swaps them back.
+When the pair lands, each stack adds directly to its column. Its final vertical coordinate disappears from the calculation.
 
 {% vimhl lean true %}
-def other (left : Nat) : Nat :=
-  3 - left
-
-def deposit (board x left : Nat) : Nat :=
-  board + ((left + (16 * (other left))) * (16 ^ x))
+def land (b x left pts seed : UInt64) : UInt64 :=
+  let pair := left + 16 * (3 - left)
+  let filled := b + (pair <<< (4 * x))
+  let n := rows filled
+  spawn (filled - 0x11111 * n) (pts + n * n) seed
 {% endvimhl %}
 
-Notice that `deposit` has no argument for the vertical position. At contact each stack adds directly to its own column. On the board 35, depositing one cell on the left and two on the right gives 68. Both heights are now 4.
+For example, `0x01222` has heights 2, 2, 2, 1, 0. Dropping the short stack into column 3 and the tall one into column 4 produces `0x22222`. Subtracting `0x11111` twice empties the board and earns four points.
 
-## Draining Rows
+## One Event
 
-Every column is solid. Consequently the shortest column counts the complete rows. In hexadecimal, 69905 is `11111`, so subtracting this number removes exactly one cell from every column whenever all five are occupied.
+A clock tick and the down arrow both send 0. Left and right send 1 and 2, swap sends 3 and drop sends 4. Unsigned subtraction wraps around, so the left boundary needs an explicit check.
 
 {% vimhl lean true %}
-def rows (b : Nat) : Nat :=
-  lower (lower (height b 0) (height b 1))
-    (lower (height b 2) (lower (height b 3) (height b 4)))
-
-def drain (b : Nat) : Nat :=
-  b - (69905 * (rows b))
-
-def points (b : Nat) : Nat :=
-  (rows b) ^ 2
+@[export step]
+def step (s key seed : UInt64) : UInt64 :=
+  let b := s &&& 0xfffff
+  let x := (s >>> 20) &&& 3
+  let y := (s >>> 22) &&& 15
+  let left := (s >>> 26) &&& 3
+  let pts := score s
+  if ended s = 1 then s
+  else if key = 3 then pack b x y (3 - left) pts
+  else if key = 1 || key = 2 then
+    let dest := if key = 1 then (if x = 0 then 0 else x - 1)
+                else min 3 (x + 1)
+    if floorAt b dest ≤ y then pack b dest y left pts else s
+  else if key = 4 || y = floorAt b x then land b x left pts seed
+  else pack b x (y - 1) left pts
 {% endvimhl %}
 
-For example, start with heights 2, 2, 2, 1, 0. Dropping the short stack into column 3 and the tall one into column 4 empties the entire board. Try evaluating `#eval drain (deposit 4642 3 1)` at the end of the downloaded file with `lean Sluice.lean`.
+A sideways move succeeds only if both destination columns fit beneath the pair. A tick at contact commits the pair. Dropping can skip every intermediate tick because `land` depends only on the pile, the horizontal position and the stack sizes for its placement calculation.
 
-## Starting the Next Pair
+## Drawing a Frame
 
-The bottom starts at height 9 so the taller stack can reach height 11. The two central entry columns must both be clear at height 9. The clock shortens the interval between steps by 15 milliseconds per point until it reaches 140 milliseconds.
+The canvas asks for a color index at each coordinate. Zero denotes the background, one the settled pile and two the falling pair. The browser also asks how many milliseconds to wait before the next tick.
 
 {% vimhl lean true %}
-def entry (b : Nat) : Nat :=
-  if floorAt b 1 ≤ 9 then 1 else 0
+@[export cell]
+def cell (s i j : UInt64) : UInt64 :=
+  let x := (s >>> 20) &&& 3
+  let y := (s >>> 22) &&& 15
+  let left := (s >>> 26) &&& 3
+  let size := if i = x then left else if i = x + 1 then 3 - left else 0
+  if j < height s i then 1
+  else if ended s = 0 && y ≤ j && j < y + size then 2
+  else 0
 
-def delay (score : Nat) : Nat :=
-  higher 140 (700 - (15 * score))
+@[export delay]
+def delay (s : UInt64) : UInt64 :=
+  700 - min 560 (15 * score s)
 {% endvimhl %}
 
-JavaScript supplies the clock, keyboard events, drawing and a random choice of orientation. To see the connection between the text and the game, change 700 to 300 in the last code box with the browser's element inspector and press Reset. Reset reads the definitions again. The first pair now falls one step every 300 milliseconds.
+The interval decreases by 15 milliseconds per point until it reaches 140 milliseconds. Capping the reduction before subtraction prevents a high score from wrapping the interval around to a large unsigned value.
