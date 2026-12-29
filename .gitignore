@@ -8,3 +8,6 @@ public/
 *.mp3
 # Generated, verified during the Hexo build
 /source/js/mesmer-heart-v3/
+# Pinned Lean and LLVM assets staged by ci/stage-sluice.py
+/cache/sluice/
+/source/js/sluice/tools/

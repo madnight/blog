@@ -1,6 +1,7 @@
 // The theme replaces document.body.innerHTML during DOMContentLoaded.
 document.addEventListener('DOMContentLoaded', async () => {
   const root = document.querySelector('#sluice')
+  if (!root) return
   const status = root.querySelector('output')
   try {
     const response = await fetch('/js/sluice.wasm')
@@ -15,7 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 })
 
-function mount(root, game) {
+export function mount(root, game) {
   const ctx = root.querySelector('canvas').getContext('2d')
   const play = root.querySelector('#play')
   const status = root.querySelector('output')
@@ -24,6 +25,7 @@ function mount(root, game) {
   ])
   const seed = () => BigInt(Math.floor(Math.random() * 65536))
   let state, timer
+  const controller = new AbortController()
 
   function reset() {
     clearInterval(timer)
@@ -82,6 +84,7 @@ function mount(root, game) {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && timer) play.click()
-  })
+  }, {signal: controller.signal})
   reset()
+  return () => { clearInterval(timer); controller.abort() }
 }

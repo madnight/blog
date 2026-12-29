@@ -22,6 +22,8 @@ In Sluice, two adjacent stacks fall together. As soon as one touches the pile, t
 
 Use the buttons or the left and right arrow keys. Up exchanges the stacks, down advances one step and the space bar drops the pair. Pause before scrolling away.
 
+[Edit, compile and run the game](/js/sluice/) in a separate tab. Try changing `n * n` to `10 * n` in `land`. A double clear should now earn 20 points. The editor downloads about 73 MB on the first build and can use several gigabytes of memory. A desktop browser is recommended.
+
 ## From Lean to the Browser
 
 Pressing Drop sends an event code alongside the state and a random seed to a WebAssembly function compiled from the `step` definition below. The function returns the entire next game state. Even the question of which cells to paint orange is answered by [Lean 4](/lean-4/).
@@ -30,11 +32,22 @@ The [build script](https://github.com/madnight/blog/blob/master/ci/build-sluice.
 
 View source reads the compiler input from a custom section of the running WebAssembly module. To reproduce the binary, run `python3 ci/build-sluice.py` at the repository root with that Lean release on the path and compare `source/js/sluice.wasm` with the download.
 
+## Compiling a Change Locally
+
+The editor opens the same source file. Pressing Compile & Run starts a worker with [Lean 4 compiled to WebAssembly](https://www.npmjs.com/package/lean4-wasm). Lean checks the edited program and writes `Game.c` to an in-memory filesystem. A second worker runs [Clang and LLD](https://github.com/binji/wasm-clang) to produce `Game.wasm`. The editor exposes both files for inspection and instantiates the new module. The game in the article remains available while the editor compiles.
+
+Two details keep the download small. First, `prelude` suppresses the implicit import of `Init`. The explicit import brings in the unsigned integer operations the game needs. The [packaging script](https://github.com/madnight/blog/blob/master/ci/stage-sluice.py) keeps the compiled `Init` library and omits the other library trees. Second, the browser decompresses the compiler binaries and library files locally.
+
+The browser compiler is a community build of Lean 4.28.0-pre. Its output can differ from the prebuilt binary. This editor supports changes to the integer rules with the six exported signatures intact. Edits requiring heap allocation or module initialization can type-check and still fail at the linking stage.
+
 ## Five Digits
 
 Each column holds at most eleven cells, so four bits suffice for its height. The least significant digit represents column zero. For instance, `0x23` denotes a pile of three cells next to a pile of two.
 
 {% vimhl lean true %}
+prelude
+import Init.Data.UInt.Basic
+
 def height (b x : UInt64) : UInt64 :=
   (b >>> (4 * x)) &&& 15
 
