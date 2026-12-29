@@ -6,24 +6,89 @@ const compile = document.querySelector('#compile')
 const cancel = document.querySelector('#cancel')
 const board = document.querySelector('aside')
 const artifacts = document.querySelector('#artifacts')
-let dispose
+const previous = document.querySelector('#previous')
+const version = document.querySelector('#version')
+const switchGame = document.querySelector('#switch')
+const cacheKey = 'sluice:last-build:v1'
+let game, saved, article, activeSource
+
+function showGame(module, source, label, start = false) {
+  const {exports} = new WebAssembly.Instance(module)
+  game?.dispose()
+  game = mount(board, exports)
+  activeSource = source
+  version.textContent = label
+  board.hidden = false
+  if (start) {
+    const play = board.querySelector('#play')
+    play.focus()
+    play.click()
+  }
+}
+
+function showArtifacts(c, wasm) {
+  artifacts.querySelectorAll('a').forEach((a, i) => {
+    URL.revokeObjectURL(a.href)
+    a.href = URL.createObjectURL(new Blob([i ? wasm : c]))
+  })
+  artifacts.hidden = false
+}
+
+function saveBuild(c, wasm) {
+  // A single tab-local entry keeps edits private and bounds storage.
+  saved = {article, source: editor.value, c: [...c], wasm: [...wasm]}
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(saved))
+  } catch {
+    // Playing the module does not depend on available storage.
+  }
+  previous.hidden = false
+}
+
+previous.onclick = async () => {
+  const wasm = new Uint8Array(saved.wasm)
+  const module = await WebAssembly.compile(wasm)
+  editor.value = saved.source
+  showArtifacts(new Uint8Array(saved.c), wasm)
+  switchGame.hidden = true
+  showGame(module, saved.source, 'Last local build', true)
+  status.textContent = 'Restored the last successful build from this tab.'
+}
+
+editor.oninput = () => {
+  if (!switchGame.hidden) switchGame.hidden = true
+  status.textContent = editor.value === activeSource
+    ? 'The board matches the editor.'
+    : 'The board is running the previous source. Compile to apply your edits.'
+}
 
 async function prepare() {
-  if (!crossOriginIsolated) {
-    if (!navigator.serviceWorker || navigator.serviceWorker.controller) {
-      throw Error('Open this editor in a top-level HTTPS tab with service workers enabled.')
+  if (!crossOriginIsolated && navigator.serviceWorker && !navigator.serviceWorker.controller) {
+    try {
+      await navigator.serviceWorker.register('./isolate.js')
+      await navigator.serviceWorker.ready
+      location.reload()
+      return
+    } catch {
+      // The prebuilt game also works without shared memory.
     }
-    await navigator.serviceWorker.register('./isolate.js')
-    await navigator.serviceWorker.ready
-    location.reload()
-    return
   }
   const response = await fetch('../sluice.wasm')
   const module = await WebAssembly.compile(await response.arrayBuffer())
   const [source] = WebAssembly.Module.customSections(module, 'Sluice.lean')
-  editor.value = new TextDecoder().decode(source)
-  compile.disabled = false
-  status.textContent = 'Ready. Compilation runs on this device.'
+  article = new TextDecoder().decode(source)
+  editor.value = article
+  showGame(module, article, 'Article build')
+  try {
+    saved = JSON.parse(sessionStorage.getItem(cacheKey))
+    previous.hidden = saved?.article !== article
+  } catch {
+    // Session storage is optional.
+  }
+  compile.disabled = !crossOriginIsolated
+  status.textContent = crossOriginIsolated
+    ? 'Ready to play. The compiler loads only on request.'
+    : 'Play is available. Compilation requires HTTPS or localhost and service workers.'
 }
 
 async function stage(script, input) {
@@ -45,8 +110,7 @@ async function stage(script, input) {
 }
 
 compile.onclick = async () => {
-  dispose?.()
-  board.hidden = artifacts.hidden = compile.disabled = editor.readOnly = true
+  switchGame.hidden = previous.disabled = compile.disabled = editor.readOnly = true
   cancel.hidden = false
   status.textContent = 'Loading the Lean compiler and Init…'
   const start = performance.now()
@@ -57,22 +121,24 @@ compile.onclick = async () => {
     }
     status.textContent = 'Compiling the generated C with Clang…'
     const wasm = await stage('link-worker.js', c)
-    const {instance} = await WebAssembly.instantiate(wasm)
-    artifacts.querySelectorAll('a').forEach((a, i) => {
-      URL.revokeObjectURL(a.href)
-      a.href = URL.createObjectURL(new Blob([i ? wasm : c]))
-    })
-    dispose = mount(board, instance.exports)
-    board.hidden = artifacts.hidden = false
+    const module = await WebAssembly.compile(wasm)
+    showArtifacts(c, wasm)
+    saveBuild(c, wasm)
     status.textContent = 'Compiled locally in ' + ((performance.now() - start) / 1000).toFixed(1) + ' s.'
-    const play = board.querySelector('#play')
-    play.focus()
-    play.click()
+    const run = () => {
+      switchGame.hidden = true
+      showGame(module, saved.source, 'Local build', true)
+    }
+    // Never discard a round that the reader played during compilation.
+    if (game.inProgress()) {
+      switchGame.onclick = run
+      switchGame.hidden = false
+    } else run()
   } catch (error) {
     status.textContent = error.message
   } finally {
     cancel.hidden = true
-    compile.disabled = editor.readOnly = false
+    previous.disabled = compile.disabled = editor.readOnly = false
   }
 }
 

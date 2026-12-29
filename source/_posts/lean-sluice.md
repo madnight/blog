@@ -34,7 +34,9 @@ View source reads the compiler input from a custom section of the running WebAss
 
 ## Compiling a Change Locally
 
-The editor opens the same source file. Pressing Compile & Run starts a worker with [Lean 4 compiled to WebAssembly](https://www.npmjs.com/package/lean4-wasm). Lean checks the edited program and writes `Game.c` to an in-memory filesystem. A second worker runs [Clang and LLD](https://github.com/binji/wasm-clang) to produce `Game.wasm`. The editor exposes both files for inspection and instantiates the new module. The game in the article remains available while the editor compiles.
+The editor opens the same source file and immediately offers the prebuilt game. You can play while a new version compiles. If a round is in progress, Start new build switches to the edited game. Play last build restores the most recent successful compilation in the same tab, even after a reload.
+
+Pressing Compile & Run starts a worker with [Lean 4 compiled to WebAssembly](https://www.npmjs.com/package/lean4-wasm). Lean checks the edited program and writes `Game.c` to an in-memory filesystem. A second worker runs [Clang and LLD](https://github.com/binji/wasm-clang) to produce `Game.wasm`. The editor exposes both files for inspection and instantiates the new module. The game in the article remains available while the editor compiles.
 
 Two details keep the download small. First, `prelude` suppresses the implicit import of `Init`. The explicit import brings in the unsigned integer operations the game needs. The [packaging script](https://github.com/madnight/blog/blob/master/ci/stage-sluice.py) keeps the compiled `Init` library and omits the other library trees. Second, the browser decompresses the compiler binaries and library files locally.
 

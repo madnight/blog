@@ -24,12 +24,13 @@ export function mount(root, game) {
     ['ArrowDown', 0n], ['ArrowLeft', 1n], ['ArrowRight', 2n], ['ArrowUp', 3n], ['Space', 4n]
   ])
   const seed = () => BigInt(Math.floor(Math.random() * 65536))
-  let state, timer
+  let state, timer, started
   const controller = new AbortController()
 
   function reset() {
     clearInterval(timer)
     timer = null
+    started = false
     state = game.spawn(0n, 0n, seed())
     draw()
   }
@@ -70,7 +71,10 @@ export function mount(root, game) {
     if (timer) {
       clearInterval(timer)
       timer = null
-    } else schedule()
+    } else {
+      started = true
+      schedule()
+    }
     draw()
   }
   root.querySelector('#reset').onclick = reset
@@ -86,5 +90,11 @@ export function mount(root, game) {
     if (document.hidden && timer) play.click()
   }, {signal: controller.signal})
   reset()
-  return () => { clearInterval(timer); controller.abort() }
+  return {
+    inProgress: () => started && !game.ended(state),
+    dispose() {
+      clearInterval(timer)
+      controller.abort()
+    }
+  }
 }
