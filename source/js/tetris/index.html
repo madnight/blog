@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tetris | Lean 4 Browser Compiler</title>
+<link rel="preload" href="../tetris.wasm" as="fetch" crossorigin>
+<style>
+*{box-sizing:border-box}
+body{margin:2rem auto;padding:0 1rem;max-width:70rem;font:1rem/1.5 system-ui;color:#eaf1fa;background:#101c2e}
+a{color:#65dfce} h1{margin:.5rem 0} p{max-width:74ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:1rem}
+textarea{width:100%;height:clamp(16rem,48vh,34rem);font:15px/1.5 monospace;padding:1rem;tab-size:2;background:#091322;color:#fff;border:1px solid #536984;border-radius:6px}
+button{color:#101c2e;background:#65dfce;padding:.65rem .85rem;border:0;border-radius:6px;font-weight:bold;cursor:pointer;margin:.25rem 0}
+button:disabled{opacity:.5;cursor:default}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffbe72}
+aside{text-align:center}canvas{width:100%;max-width:270px;display:block;margin:auto}
+@media(max-width:750px){main{grid-template-columns:100%}textarea{height:35vh}aside{grid-row:1}canvas{max-width:180px}}
+</style>
+<a href="/lean-tetris/">← Back to the article</a>
+<h1>Tetris</h1>
+<p>Press Start to play immediately. Try changing <code>n * n</code> to <code>10 * n</code> to earn ten points per row.</p>
+
+<main>
+<section>
+<textarea aria-label="Lean 4 source" spellcheck="false" wrap="off"></textarea>
+<button id="compile" disabled>Compile &amp; Run</button>
+<button id="previous" hidden>Play last build</button>
+<button id="switch" hidden>Start new build</button>
+<button id="cancel" hidden>Cancel</button>
+<pre role="status">Preparing editor…</pre>
+<div id="artifacts" hidden><a download="Game.c">Generated C</a> · <a download="Game.wasm">Compiled WebAssembly</a></div>
+</section>
+<aside hidden>
+<strong id="version"></strong>
+<canvas width="300" height="528" aria-label="Compiled Tetris game"></canvas>
+<output aria-live="polite"></output>
+<div><button id="play">Start</button> <button id="reset">Reset</button></div>
+<div><button data-key="ArrowLeft" aria-label="Left">←</button> <button data-key="ArrowUp">Swap</button> <button data-key="Space">Drop</button> <button data-key="ArrowRight" aria-label="Right">→</button></div>
+</aside>
+</main>
+<p>The first compile downloads about 73 MB and can use several GB of memory. Only compile code you trust. Keep the six exported signatures and use unboxed integers. This tab remembers your last successful build until you close it.</p>
+<p>Built with <a href="https://www.npmjs.com/package/lean4-wasm">Lean 4 WASM</a> and <a href="https://github.com/binji/wasm-clang">wasm-clang</a>.
+<a href="tools/LICENSE">Apache 2.0</a> · <a href="tools/LICENSES">Lean notices</a> · <a href="tools/LICENSE.llvm">LLVM license</a></p>
+<script type="module" src="editor.mjs"></script>
+</html>
